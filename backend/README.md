@@ -13,7 +13,8 @@ foundation the app will gradually move onto.
 
     uvicorn app.main:app --reload --port 8001
 
-Then:
+This serves BOTH the API and the frontend (from the repo root) on one port —
+open http://localhost:8001 for the app itself.
 
 - API docs (interactive): http://localhost:8001/docs
 - List exercises:           http://localhost:8001/api/exercises
@@ -44,5 +45,8 @@ lives on the plan.
   the library only owns canonical exercise info.
 - `equipment`, `muscle_groups`, `video_url`, `notes` are nullable enrichment
   fields — the "expanded information" the library exists for.
-- `GET /api/workouts/{id}` returns exactly the shape `src/workouts/*.js`
-  uses, so swapping the frontend from files to this API is a small change.
+- `GET /api/workouts/{id}` returns a resolved plan which the frontend adapts
+  into the shape `src/workouts/*.js` used. The frontend loads plans from the
+  API at boot and falls back to the bundled files if the API is unreachable.
+- Workout ids in the seed are `A`/`B` to match the `template_id` of sessions
+  already saved in users' localStorage.

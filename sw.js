@@ -1,7 +1,7 @@
 // Offline-first service worker.
 // Bump CACHE_VERSION whenever the precached files change.
 
-const CACHE_VERSION = 'sandi-workout-v1';
+const CACHE_VERSION = 'sandi-workout-v2';
 
 const ASSETS = [
   './',
@@ -54,6 +54,9 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+
+  // API calls: always go to the network, never cached.
+  if (url.pathname.startsWith('/api/')) return;
 
   // App shell: network-first so updates land, cache fallback when offline.
   if (req.mode === 'navigate') {

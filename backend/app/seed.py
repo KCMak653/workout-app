@@ -155,7 +155,7 @@ EXERCISES = [
 
 WORKOUTS = [
     {
-        "id": "workout-a",
+        "id": "A",
         "name": "Workout A",
         "items": [
             ("Intro Cardio", "treadmill_warmup", {"duration_min": 10}),
@@ -172,7 +172,7 @@ WORKOUTS = [
         ],
     },
     {
-        "id": "workout-b",
+        "id": "B",
         "name": "Workout B",
         "items": [
             ("Intro Cardio", "treadmill_warmup", {"duration_min": 10}),

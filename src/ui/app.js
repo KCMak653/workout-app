@@ -7,6 +7,7 @@ import { renderExercise } from './exercise.js';
 import { renderPrevious } from './previous.js';
 import { renderSession } from './session.js';
 import { mountTravis } from './travis.js';
+import { loadWorkouts } from '../workouts/index.js';
 
 export const app = {
   state: {
@@ -38,6 +39,7 @@ export const app = {
   },
 };
 
+await loadWorkouts();
 app.render();
 mountTravis();
 

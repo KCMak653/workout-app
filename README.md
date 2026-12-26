@@ -5,12 +5,14 @@ HTML/CSS/JS with data saved in the browser's `localStorage`.
 
 ## Run locally
 
-ES modules must be served over HTTP (not opened as a `file://` URL), so start
-any static server from this folder:
+The backend serves both the app and the API on one port:
 
-    python -m http.server 8000
+    cd backend
+    uvicorn app.main:app --port 8001
 
-Then open <http://localhost:8000> on your phone or browser.
+Then open <http://localhost:8001>. (The old way — any static server, e.g.
+`python -m http.server 8000` — still works; the app then falls back to the
+bundled plan files in `src/workouts/`.)
 
 ## Structure
 
@@ -56,23 +58,20 @@ usable offline.
 
 ## Deploy (Railway)
 
-No build step. Railway runs the tiny static server in `server.js`:
+Railway detects Python via the root `requirements.txt` and starts the app via
+the `Procfile`: it seeds the DB (idempotent) and runs uvicorn, which serves
+the frontend AND `/api/*` from one service.
 
-1. Push this repo to GitHub (`origin` is `KCMak653/sandi-workout`).
-2. Railway → **New Project → Deploy from GitHub repo** → pick `sandi-workout`.
-3. Railway auto-detects Node (`package.json`) and runs `npm start` →
-   `node server.js`, which binds to Railway's `$PORT`.
+1. Push this repo to GitHub.
+2. Railway → **New Project → Deploy from GitHub repo** → pick this repo.
+3. Add a **volume** mounted at `backend/data` so the SQLite DB survives
+   redeploys (without it, data resets on every deploy).
 4. **Settings → Networking → Generate Domain**. HTTPS is automatic.
 5. Open the URL on the phone → *Add to Home Screen* / *Install app*.
 
 Notes:
 
-- Railway is a service host, so an always-on deploy needs a paid plan
-  (Hobby is ~$5/mo). For a free alternative, the same files work as-is on
-  Cloudflare Pages or GitHub Pages (`main` / root, no build command).
-- Data is per-browser `localStorage`, so it does not sync across devices and a
-  different URL starts empty.
-
-### Run the production server locally
-
-    PORT=3000 npm start   # then open http://localhost:3000
+- Data is per-device `localStorage` for workout *sessions* (migrating sessions
+  to the backend is a future step); workout *plans* come from the backend.
+- The old `server.js` static server still works as a fallback but does not
+  serve `/api/*`.

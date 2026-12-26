@@ -1,8 +1,12 @@
 # The API. Run with:  uvicorn app.main:app --reload   (from backend/)
+# Also serves the frontend static files, so one process = the whole app.
 
+import os
 from typing import List, Optional
 
 from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -149,3 +153,20 @@ def delete_workout(workout_id: str, db: Session = Depends(get_db)):
         raise HTTPException(404, "Workout not found")
     db.delete(workout)
     db.commit()
+
+
+# --- frontend ---
+# Serve the app shell from the repo root, same origin as the API (no CORS).
+# Guard: never expose the backend/ directory itself.
+
+FRONTEND_ROOT = os.path.join(os.path.dirname(__file__), "..", "..")
+
+
+@app.middleware("http")
+async def block_backend_paths(request, call_next):
+    if request.url.path.startswith(("/backend", "/.git")):
+        return JSONResponse({"detail": "Not Found"}, status_code=404)
+    return await call_next(request)
+
+
+app.mount("/", StaticFiles(directory=FRONTEND_ROOT, html=True), name="frontend")
