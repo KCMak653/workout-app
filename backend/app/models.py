@@ -1,0 +1,59 @@
+# The library + workout plans. A workout is a list of items: each item
+# references an exercise and adds the prescription (target) + placement.
+
+from typing import List, Optional
+
+from sqlalchemy import JSON, ForeignKey, Integer, String, Text
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from .db import Base
+
+
+class Exercise(Base):
+    __tablename__ = "exercises"
+
+    # Slug id ("leg_press") — stable, human-readable, matches frontend ids.
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    name: Mapped[str] = mapped_column(String(200))
+    kind: Mapped[str] = mapped_column(String(16))  # "cardio" | "strength"
+    instructions: Mapped[str] = mapped_column(Text, default="")
+    unilateral: Mapped[bool] = mapped_column(default=False)
+
+    # Room to grow — optional enrichment, all nullable.
+    equipment: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
+    muscle_groups: Mapped[Optional[List[str]]] = mapped_column(JSON, nullable=True)
+    video_url: Mapped[Optional[str]] = mapped_column(String(500), nullable=True)
+    notes: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+
+
+class Workout(Base):
+    __tablename__ = "workouts"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)  # slug, e.g. "sandi-a"
+    name: Mapped[str] = mapped_column(String(200))
+
+    items: Mapped[List["WorkoutItem"]] = relationship(
+        "WorkoutItem",
+        back_populates="workout",
+        cascade="all, delete-orphan",
+        order_by="WorkoutItem.position",
+    )
+
+
+class WorkoutItem(Base):
+    """One line in a plan: an exercise + its prescription + where it sits."""
+
+    __tablename__ = "workout_items"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    workout_id: Mapped[str] = mapped_column(ForeignKey("workouts.id"))
+    exercise_id: Mapped[str] = mapped_column(ForeignKey("exercises.id"))
+
+    section: Mapped[str] = mapped_column(String(100))  # "Core", "Weights", ...
+    position: Mapped[int] = mapped_column(Integer)     # order within the workout
+
+    # The prescription, e.g. {"sets": 3, "reps": 10} or {"duration_min": 10}.
+    target: Mapped[dict] = mapped_column(JSON, default=dict)
+
+    workout: Mapped[Workout] = relationship(back_populates="items")
+    exercise: Mapped[Exercise] = relationship()

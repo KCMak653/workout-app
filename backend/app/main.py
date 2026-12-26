@@ -1,0 +1,151 @@
+# The API. Run with:  uvicorn app.main:app --reload   (from backend/)
+
+from typing import List, Optional
+
+from fastapi import Depends, FastAPI, HTTPException, Query
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from .db import get_db, init_db
+from .models import Exercise, Workout, WorkoutItem
+from .schemas import (
+    ExerciseCreate,
+    ExerciseOut,
+    ExercisePatch,
+    PlanExercise,
+    PlanOut,
+    PlanSection,
+    WorkoutCreate,
+    WorkoutSummary,
+)
+
+app = FastAPI(title="Exercise Library")
+
+
+@app.on_event("startup")
+def startup():
+    init_db()
+
+
+@app.get("/api/health")
+def health():
+    return {"ok": True}
+
+
+@app.get("/api/exercises", response_model=List[ExerciseOut])
+def list_exercises(
+    kind: Optional[str] = Query(default=None, pattern="^(cardio|strength)$"),
+    q: Optional[str] = Query(default=None, description="Case-insensitive name search"),
+    db: Session = Depends(get_db),
+):
+    stmt = select(Exercise).order_by(Exercise.name)
+    if kind:
+        stmt = stmt.where(Exercise.kind == kind)
+    if q:
+        stmt = stmt.where(Exercise.name.ilike(f"%{q}%"))
+    return db.scalars(stmt).all()
+
+
+@app.get("/api/exercises/{exercise_id}", response_model=ExerciseOut)
+def get_exercise(exercise_id: str, db: Session = Depends(get_db)):
+    exercise = db.get(Exercise, exercise_id)
+    if not exercise:
+        raise HTTPException(404, "Exercise not found")
+    return exercise
+
+
+@app.post("/api/exercises", response_model=ExerciseOut, status_code=201)
+def create_exercise(body: ExerciseCreate, db: Session = Depends(get_db)):
+    if db.get(Exercise, body.id):
+        raise HTTPException(409, f"Exercise '{body.id}' already exists")
+    exercise = Exercise(**body.model_dump())
+    db.add(exercise)
+    db.commit()
+    return exercise
+
+
+@app.patch("/api/exercises/{exercise_id}", response_model=ExerciseOut)
+def update_exercise(exercise_id: str, body: ExercisePatch, db: Session = Depends(get_db)):
+    exercise = db.get(Exercise, exercise_id)
+    if not exercise:
+        raise HTTPException(404, "Exercise not found")
+    for field, value in body.model_dump(exclude_unset=True).items():
+        setattr(exercise, field, value)
+    db.commit()
+    return exercise
+
+
+@app.delete("/api/exercises/{exercise_id}", status_code=204)
+def delete_exercise(exercise_id: str, db: Session = Depends(get_db)):
+    exercise = db.get(Exercise, exercise_id)
+    if not exercise:
+        raise HTTPException(404, "Exercise not found")
+    db.delete(exercise)
+    db.commit()
+
+
+# --- workouts ---
+
+
+def resolve_plan(workout):
+    """Workout + items -> the frontend's plan shape, exercises joined in."""
+    sections = []
+    by_name = {}
+    for item in workout.items:
+        section = by_name.get(item.section)
+        if section is None:
+            section = PlanSection(name=item.section, exercises=[])
+            by_name[item.section] = section
+            sections.append(section)
+        section.exercises.append(
+            PlanExercise(
+                id=item.exercise.id,
+                name=item.exercise.name,
+                kind=item.exercise.kind,
+                instructions=item.exercise.instructions,
+                unilateral=item.exercise.unilateral,
+                target=item.target,
+            )
+        )
+    return PlanOut(id=workout.id, name=workout.name, sections=sections)
+
+
+@app.get("/api/workouts", response_model=List[WorkoutSummary])
+def list_workouts(db: Session = Depends(get_db)):
+    return db.scalars(select(Workout).order_by(Workout.name)).all()
+
+
+@app.get("/api/workouts/{workout_id}", response_model=PlanOut)
+def get_workout(workout_id: str, db: Session = Depends(get_db)):
+    workout = db.get(Workout, workout_id)
+    if not workout:
+        raise HTTPException(404, "Workout not found")
+    return resolve_plan(workout)
+
+
+@app.post("/api/workouts", response_model=PlanOut, status_code=201)
+def create_workout(body: WorkoutCreate, db: Session = Depends(get_db)):
+    if db.get(Workout, body.id):
+        raise HTTPException(409, f"Workout '{body.id}' already exists")
+    missing = [
+        item.exercise_id for item in body.items if not db.get(Exercise, item.exercise_id)
+    ]
+    if missing:
+        raise HTTPException(422, f"Unknown exercises: {sorted(set(missing))}")
+    workout = Workout(
+        id=body.id,
+        name=body.name,
+        items=[WorkoutItem(**item.model_dump()) for item in body.items],
+    )
+    db.add(workout)
+    db.commit()
+    return resolve_plan(workout)
+
+
+@app.delete("/api/workouts/{workout_id}", status_code=204)
+def delete_workout(workout_id: str, db: Session = Depends(get_db)):
+    workout = db.get(Workout, workout_id)
+    if not workout:
+        raise HTTPException(404, "Workout not found")
+    db.delete(workout)
+    db.commit()
