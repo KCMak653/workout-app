@@ -70,6 +70,7 @@ def run_migrations():
         conn.execute(_text("CREATE TABLE IF NOT EXISTS schema_migrations (name TEXT PRIMARY KEY)"))
     _run_once("purge_empty_session_entries", _purge_empty_session_entries)
     _run_once("remove_hip_thrust_exercise", _remove_hip_thrust_exercise)
+    _run_once("remove_cable_row_wide_grip_exercise", _remove_cable_row_wide_grip_exercise)
 
 
 def _run_once(name, fn):
@@ -107,6 +108,15 @@ def _remove_hip_thrust_exercise(db):
     from .models import Exercise
 
     ex = db.get(Exercise, "hip_thrust")
+    if ex is not None:
+        db.delete(ex)
+
+
+def _remove_cable_row_wide_grip_exercise(db):
+    """One-off: drop the removed wide-grip-one-arm cable row."""
+    from .models import Exercise
+
+    ex = db.get(Exercise, "cable_row_wide_grip")
     if ex is not None:
         db.delete(ex)
 
