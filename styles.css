@@ -211,8 +211,9 @@ button { font: inherit; cursor: pointer; }
 }
 
 .superset-target {
-  font-size: 0.9rem;
-  color: var(--muted);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--accent);
   margin: -2px 0 6px 2px;
 }
 
@@ -243,7 +244,7 @@ button { font: inherit; cursor: pointer; }
 .field { display: flex; flex-direction: column; }
 
 .field label {
-  font-size: 1rem;
+  font-size: 1.15rem;
   color: var(--muted);
   margin-bottom: 4px;
   text-transform: uppercase;
@@ -254,7 +255,7 @@ button { font: inherit; cursor: pointer; }
 input[type="number"],
 input[type="text"] {
   font: inherit;
-  font-size: 1.35rem;
+  font-size: 1.5rem;
   width: 100%;
   padding: 14px 12px;
   border: 2px solid var(--line);
