@@ -1,7 +1,7 @@
 // Offline-first service worker.
 // Bump CACHE_VERSION whenever the precached files change.
 
-const CACHE_VERSION = 'sandi-workout-v21';
+const CACHE_VERSION = 'sandi-workout-v22';
 
 const ASSETS = [
   './',
@@ -60,21 +60,25 @@ self.addEventListener('fetch', (event) => {
   // API calls: always go to the network, never cached.
   if (url.pathname.startsWith('/api/')) return;
 
-  // App shell: network-first so updates land, cache fallback when offline.
-  if (req.mode === 'navigate') {
+  // App shell + JS modules: network-first so HTML and code always deploy
+  // in lockstep (a stale app.js against a new API shape breaks the app).
+  // Cache remains the offline fallback.
+  if (req.mode === 'navigate' || url.pathname.startsWith('/src/')) {
+    const cacheKey = req.mode === 'navigate' ? './index.html' : req;
     event.respondWith(
       fetch(req)
         .then((res) => {
           const copy = res.clone();
-          caches.open(CACHE_VERSION).then((cache) => cache.put('./index.html', copy));
+          caches.open(CACHE_VERSION).then((cache) => cache.put(cacheKey, copy));
           return res;
         })
-        .catch(() => caches.match('./index.html')),
+        .catch(() => caches.match(cacheKey)),
     );
     return;
   }
 
-  // Static assets: serve cache immediately, refresh in the background.
+  // Other static assets (css, icons): serve cache immediately, refresh in
+  // the background.
   event.respondWith(
     caches.match(req).then((cached) => {
       const network = fetch(req)
