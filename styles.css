@@ -210,6 +210,12 @@ button { font: inherit; cursor: pointer; }
   color: var(--ink);
 }
 
+.superset-target {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin: -2px 0 6px 2px;
+}
+
 .exercise-row.in-superset { margin-left: 14px; opacity: 0.95; }
 
 .set-row {

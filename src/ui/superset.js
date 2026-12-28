@@ -89,9 +89,11 @@ export function renderSuperset(root, app) {
 
       const timed = ex.target?.seconds != null;
       const set = entry.sets[r];
+      const perSet = timed ? `${ex.target.seconds} sec` : `${ex.target?.reps ?? ''} reps`;
       root.append(
         el('div', { class: 'superset-ex' }, [
           el('div', { class: 'superset-name', text: ex.name + side }),
+          el('div', { class: 'superset-target', text: perSet }),
           el('div', { class: 'set-row' }, [
             field(timed ? 'Seconds' : 'Reps', timed ? set.seconds : set.reps, (v) => {
               if (timed) set.seconds = v;
