@@ -138,10 +138,10 @@ TRAVIS_PHRASES = {
             "Let's Gooo",
             "Good Girl",
             "The WEF is behind the hacks in order to create a new world order by destabilizing local economies to force the adoption of their global currency",
-            "Those vaccines make you week",
+            "Those vaccines have made you weak",
             "Let's Fucking Gooo",
         ],
-        "weights": [80, 7, 1, 2, 10],
+        "weights": [80, 7, 50, 2, 10],
     }
 }
 
