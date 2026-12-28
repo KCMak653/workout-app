@@ -71,6 +71,9 @@ class HistoryRowIn(BaseModel):
     date: str = Field(min_length=1)
     template_id: str = Field(min_length=1)
     payload: Dict[str, Any] = {}
+    # Set when this exercise was a per-session substitute for the plan's
+    # original exercise. NULL for normal rows.
+    substituted_for: Optional[str] = None
 
 
 class HistoryRowOut(HistoryRowIn):

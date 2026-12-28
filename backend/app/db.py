@@ -46,6 +46,13 @@ def run_migrations():
             # Only Sandi's deployment predates this column, so her plans backfill.
             conn.execute(text("UPDATE workouts SET person = 'sandi' WHERE person = ''"))
 
+    entry_columns = [c["name"] for c in inspect(engine).get_columns("session_entries")]
+    if "substituted_for" not in entry_columns:
+        with engine.begin() as conn:
+            conn.execute(
+                text("ALTER TABLE session_entries ADD COLUMN substituted_for VARCHAR(64)")
+            )
+
     item_columns = [c["name"] for c in inspect(engine).get_columns("workout_items")]
     if "superset" not in item_columns:
         with engine.begin() as conn:

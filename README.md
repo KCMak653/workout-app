@@ -35,11 +35,23 @@ Sessions live under the `sandi-workout` `localStorage` key (v3):
 `active_sessions` are workouts in progress (client-side only; entries keep
 per-exercise `done` flags as UI state):
 
-    { id, date, template_id, entries: { <exercise_id>: <entry> } }
+    { id, date, template_id, entries: { <exercise_id>: <entry> },
+      substitutions: { <original_id>: <substitute_id> } }
+
+`substitutions` holds per-session exercise swaps (strength only, picked from
+the library via "Swap exercise" on the exercise/superset screens). Screens
+render *plan ⊕ substitutions*; the plan template is never touched and a new
+session starts clean. Swapping is exercise-only — the substitute inherits
+the original's prescription.
 
 `entries` are flat **history rows**, one per finished exercise:
 
-    { session_id, exercise_id, date, template_id, payload }
+    { session_id, exercise_id, date, template_id, payload,
+      substituted_for: <original_id> | null }
+
+A substitute is saved as a normal history row (its own exercise_id) plus the
+nullable `substituted_for`, so history renders it in the original's slot
+("Hack Squat *(for Leg Press)*").
 
 A row's existence means "done" — history has no done flags. Rows sync to
 the backend (`POST/GET /api/history/rows`) via `src/api-store.js`:
