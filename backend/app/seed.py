@@ -591,7 +591,7 @@ EXERCISES = [
     dict(
         id="wide_grip_row",
         kind="strength",
-        name="Wide Grip Cable Row",
+        name="Wide-Grip Cable Row",
         instructions="Wide handle. Sit tall, pull toward your chest with elbows flared, squeeze your shoulder blades, then return.",
         equipment="Cable row machine",
         muscle_groups=["back", "rear delts"],
