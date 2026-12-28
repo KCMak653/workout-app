@@ -1,7 +1,9 @@
-# Sandi's Workout
+# Workout App
 
-A simple, mobile-first workout tracker. No build step, no backend — plain
-HTML/CSS/JS with data saved in the browser's `localStorage`.
+Simple, mobile-first workout trackers — one shared codebase, one deployment
+per person. Plain HTML/CSS/JS frontend (no build step), FastAPI + SQLite
+backend serving the exercise library, workout plans, and per-person profiles.
+Logged sessions are saved in the browser's `localStorage`.
 
 ## Run locally
 
@@ -42,7 +44,8 @@ An entry holds **actual input plus a completion flag**:
 `done` is set by the exercise screen's **Done** button and drives the ✓ /
 strikethrough on the workout screen. It is never copied when prefilling.
 
-Prescriptions (`target`) live in `src/exercises.js` and are display-only.
+Prescriptions (`target`) live on workout items in the backend and are
+display-only.
 
 ## Icons & offline (PWA)
 
@@ -64,8 +67,10 @@ the frontend AND `/api/*` from one service.
 
 1. Push this repo to GitHub.
 2. Railway → **New Project → Deploy from GitHub repo** → pick this repo.
-3. Add a **volume** mounted at `backend/data` so the SQLite DB survives
+3. Add a **volume** mounted at `/app/backend/data` so the SQLite DB survives
    redeploys (without it, data resets on every deploy).
+4. Set env vars: `PERSON` (e.g. `sandi`) so the app shows that person's
+   plans, name, and Travis phrases. Optional: `APP_NAME` display override.
 4. **Settings → Networking → Generate Domain**. HTTPS is automatic.
 5. Open the URL on the phone → *Add to Home Screen* / *Install app*.
 

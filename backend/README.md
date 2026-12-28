@@ -1,7 +1,8 @@
-# Backend — exercise library + (later) workouts, sessions, and an admin UI.
+# Backend — exercise library, workout plans, and per-person profiles.
 
-Python + FastAPI + SQLite. The frontend stays untouched for now; this is the
-foundation the app will gradually move onto.
+Python + FastAPI + SQLite. One deployment per person (`PERSON` env var),
+each with its own SQLite file on a volume. Plans and profiles are hardcoded
+in `app/seed.py` and upserted on every deploy — edit seed, push, done.
 
 ## Setup
 

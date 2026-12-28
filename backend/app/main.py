@@ -3,6 +3,7 @@
 
 import json
 import os
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import List, Optional
 
@@ -25,12 +26,21 @@ from .schemas import (
     WorkoutSummary,
 )
 
-app = FastAPI(title="Exercise Library")
+# Repo root = the frontend's static files. Served by the mount at the bottom.
+FRONTEND_ROOT = os.path.join(os.path.dirname(__file__), "..", "..")
+
+# Set per deployment (e.g. PERSON=marv) so each person's app only lists
+# their own plans. Unset = show everything (local dev).
+PERSON = os.environ.get("PERSON")
 
 
-@app.on_event("startup")
-def startup():
+@asynccontextmanager
+async def lifespan(_app):
     init_db()
+    yield
+
+
+app = FastAPI(title="Workout App", lifespan=lifespan)
 
 
 @app.get("/api/health")
@@ -116,11 +126,6 @@ def resolve_plan(workout):
     return PlanOut(id=workout.id, name=workout.name, sections=sections)
 
 
-# Set per deployment (e.g. PERSON=marv) so each person's app only lists
-# their own plans. Unset = show everything (local dev).
-PERSON = os.environ.get("PERSON")
-
-
 def app_name(person_row=None):
     """Display name for this deployment. APP_NAME env wins, then the
     person's profile, then a derived/default name."""
@@ -164,9 +169,6 @@ def list_workouts(db: Session = Depends(get_db)):
     if PERSON:
         stmt = stmt.where(Workout.person == PERSON)
     return db.scalars(stmt).all()
-
-
-FRONTEND_ROOT = os.path.join(os.path.dirname(__file__), "..", "..")
 
 
 @app.get("/api/workouts/{workout_id}", response_model=PlanOut)
