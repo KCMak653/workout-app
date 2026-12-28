@@ -6,7 +6,7 @@
 
 import { el, topbar } from './dom.js';
 import { getWorkout } from '../workouts/index.js';
-import { LIBRARY, loadLibrary, getLibraryExercise } from '../library.js';
+import { LIBRARY, loadLibrary, getLibraryExercise, slotExercise } from '../library.js';
 import { swapExercise } from '../repo.js';
 
 export function renderSwap(root, app) {
@@ -14,9 +14,11 @@ export function renderSwap(root, app) {
   const originalId = app.state.swapFor;
   const back = app.state.swapBack ?? 'exercise';
   const workout = getWorkout(session.template_id);
-  const original = workout?.exercises[originalId];
+  // Title shows the exercise as the user sees it: the substitute's name if
+  // this slot was already swapped, else the plan exercise's.
+  const effective = slotExercise(workout, session, originalId);
 
-  root.append(topbar(`Swap: ${original?.name ?? originalId}`, () => app.go(back)));
+  root.append(topbar(`Swap: ${effective?.name ?? originalId}`, () => app.go(back)));
 
   // Exclusion set: everything in today's plan + substitutes already in use.
   const inPlan = new Set();
