@@ -220,6 +220,17 @@ button { font: inherit; cursor: pointer; }
   font-weight: 700;
   margin: 0 0 6px 2px;
   color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.superset-name .swap-btn {
+  flex: none;
+  padding: 6px 10px;
+  font-size: 1rem;
+  line-height: 1;
 }
 
 .superset-target {

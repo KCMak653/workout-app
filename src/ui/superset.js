@@ -6,6 +6,7 @@
 import { el, topbar } from './dom.js';
 import { getWorkout } from '../workouts/index.js';
 import { getPreviousEntry, saveSession, getUnit } from '../repo.js';
+import { slotExercise } from '../library.js';
 import { pokeTravis } from './travis.js';
 
 const num = (value) => (value === '' || value == null ? null : Number(value));
@@ -21,7 +22,9 @@ export function renderSuperset(root, app) {
   const session = app.state.session;
   const block = app.state.superset; // { rounds, exercise_ids, sectionName }
   const workout = getWorkout(session.template_id);
-  const exercises = block.exercise_ids.map((id) => ({ id, ...workout.exercises[id] }));
+  // Resolve each slot through plan ⊕ substitutions: a swapped member shows
+  // and logs as the substitute (entries keyed by the effective exercise id).
+  const exercises = block.exercise_ids.map((id) => slotExercise(workout, session, id));
   const unit = getUnit();
 
   // Prefill per exercise: current session entry, else last time, else blank.
@@ -96,6 +99,16 @@ export function renderSuperset(root, app) {
       const timed = ex.target?.seconds != null;
       const set = entry.sets[r];
       const perSet = timed ? `${ex.target.seconds} sec` : `${ex.target?.reps ?? ''} reps`;
+      // Strength members can be swapped for a library exercise, today only.
+      const swapBtn =
+        workout.exercises[ex.original_id]?.kind === 'strength'
+          ? el('button', {
+              class: 'btn ghost swap-btn',
+              text: '🔁',
+              'aria-label': `Swap ${ex.name}`,
+              onclick: () => app.go('swap', { swapFor: ex.original_id, swapBack: 'superset' }),
+            })
+          : null;
       root.append(
         el('div', { class: 'superset-ex' }, [
           el('div', { class: 'superset-name' }, [ex.name + side, swapBtn]),

@@ -74,7 +74,8 @@ export function renderExercise(root, app) {
     root.append(
       el('button', {
         class: 'btn ghost',
-        text: 'Swap exercise',
+        text: '🔁 Swap',
+        'aria-label': 'Swap exercise',
         onclick: () => app.go('swap', { swapFor: exerciseId, swapBack: 'exercise' }),
       }),
     );
