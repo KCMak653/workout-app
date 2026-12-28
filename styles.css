@@ -204,16 +204,6 @@ button { font: inherit; cursor: pointer; }
   grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
 }
 
-/* Senior-friendly: bigger labels and numbers on superset inputs. */
-.superset-ex .field label {
-  font-size: 1rem;
-}
-
-.superset-ex input[type="number"] {
-  font-size: 1.35rem;
-  padding: 14px 12px;
-}
-
 .superset-name {
   font-weight: 700;
   margin: 0 0 6px 2px;
@@ -253,7 +243,7 @@ button { font: inherit; cursor: pointer; }
 .field { display: flex; flex-direction: column; }
 
 .field label {
-  font-size: 0.8rem;
+  font-size: 1rem;
   color: var(--muted);
   margin-bottom: 4px;
   text-transform: uppercase;
@@ -264,8 +254,9 @@ button { font: inherit; cursor: pointer; }
 input[type="number"],
 input[type="text"] {
   font: inherit;
+  font-size: 1.35rem;
   width: 100%;
-  padding: 12px;
+  padding: 14px 12px;
   border: 2px solid var(--line);
   border-radius: var(--radius-sm);
   background: var(--surface);
