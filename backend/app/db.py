@@ -51,6 +51,41 @@ def run_migrations():
         with engine.begin() as conn:
             conn.execute(text("ALTER TABLE workout_items ADD COLUMN superset VARCHAR(64)"))
 
+    # One-time data migrations: recorded in schema_migrations, never re-run.
+    from sqlalchemy import text as _text
+
+    with engine.begin() as conn:
+        conn.execute(_text("CREATE TABLE IF NOT EXISTS schema_migrations (name TEXT PRIMARY KEY)"))
+    _run_once("purge_empty_session_entries", _purge_empty_session_entries)
+
+
+def _run_once(name, fn):
+    from sqlalchemy import text
+
+    db = SessionLocal()
+    try:
+        already = db.execute(
+            text("SELECT 1 FROM schema_migrations WHERE name = :n"), {"n": name}
+        ).first()
+        if already:
+            return
+        fn(db)
+        db.execute(text("INSERT INTO schema_migrations (name) VALUES (:n)"), {"n": name})
+        db.commit()
+    finally:
+        db.close()
+
+
+def _purge_empty_session_entries(db):
+    """One-off: drop all-null junk rows saved before the has-data rule."""
+    from sqlalchemy import select
+
+    from .models import SessionEntry, payload_has_data
+
+    for row in db.scalars(select(SessionEntry)).all():
+        if not payload_has_data(row.payload):
+            db.delete(row)
+
 
 def get_db():
     """FastAPI dependency: one session per request."""

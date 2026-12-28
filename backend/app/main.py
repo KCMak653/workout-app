@@ -16,6 +16,7 @@ from sqlalchemy.orm import Session
 
 from .db import get_db, init_db
 from .models import Exercise, Person, SessionEntry, Workout, WorkoutItem
+from .models import payload_has_data as _has_data
 from .schemas import (
     ExerciseCreate,
     ExerciseOut,
@@ -41,23 +42,7 @@ PERSON = os.environ.get("PERSON")
 @asynccontextmanager
 async def lifespan(_app):
     init_db()
-    cleanup_empty_history_rows()
     yield
-
-
-def cleanup_empty_history_rows():
-    """Purge all-null junk rows (from before the has-data rule existed).
-    Runs at boot; cheap at this scale."""
-    from .db import SessionLocal
-
-    db = SessionLocal()
-    try:
-        for row in db.scalars(select(SessionEntry)).all():
-            if not _has_data(row.payload):
-                db.delete(row)
-        db.commit()
-    finally:
-        db.close()
 
 
 app = FastAPI(title="Workout App", lifespan=lifespan)
@@ -250,19 +235,6 @@ def delete_workout(workout_id: str, db: Session = Depends(get_db)):
 # --- history ---
 # Runtime user data. Scoped to this deployment's PERSON. The seed never
 # touches these rows.
-
-
-def _has_data(payload: dict) -> bool:
-    """A row only counts if it holds at least one real value (superset Done
-    marks the whole group done, including untouched all-null entries)."""
-    if not isinstance(payload, dict):
-        return False
-    if "sets" in payload:
-        return any(
-            s.get("reps") is not None or s.get("seconds") is not None or s.get("weight") is not None
-            for s in payload.get("sets") or []
-        )
-    return any(payload.get(k) is not None for k in ("duration_min", "incline", "pace"))
 
 
 @app.post("/api/history/rows", status_code=201)

@@ -45,6 +45,20 @@ class Person(Base):
     travis_phrases: Mapped[list] = mapped_column(JSON, default=list)
 
 
+def payload_has_data(payload) -> bool:
+    """A history payload only counts if it holds at least one real value
+    (superset Done marks the whole group done, including untouched,
+    all-null entries — those are not history)."""
+    if not isinstance(payload, dict):
+        return False
+    if "sets" in payload:
+        return any(
+            s.get("reps") is not None or s.get("seconds") is not None or s.get("weight") is not None
+            for s in payload.get("sets") or []
+        )
+    return any(payload.get(k) is not None for k in ("duration_min", "incline", "pace"))
+
+
 class SessionEntry(Base):
     """One finished exercise in one finished session — a history row.
     A row's existence means 'done'; there are no done flags.
