@@ -1,4 +1,5 @@
 import { el, topbar } from './dom.js';
+import { pokeTravis } from './travis.js';
 import { getWorkout } from '../workouts/index.js';
 import { formatTarget, summarizeEntry } from './format.js';
 import { getPreviousEntry, saveSession, getUnit } from '../repo.js';
@@ -72,6 +73,7 @@ export function renderExercise(root, app) {
         onclick: () => {
           entry.done = true;
           commit();
+          pokeTravis();
           app.go('workout');
         },
       }),

@@ -103,6 +103,12 @@ const AVATAR = `
 </svg>`;
 
 let timer;
+let triggerFlex = () => {}; // replaced by mountTravis; safe no-op before mount
+
+// Fire a fresh catchphrase + flex from anywhere (e.g. hitting Done).
+export function pokeTravis() {
+  triggerFlex();
+}
 
 // Weighted random pick: weights[i] is the relative chance of phrases[i].
 function makePicker(phrases, weights) {
@@ -138,11 +144,15 @@ export function mountTravis(config = {}) {
   const widget = el('div', { class: 'travis' }, [bubble, avatar]);
 
   avatar.addEventListener('click', () => {
+    triggerFlex();
+  });
+
+  triggerFlex = () => {
     bubble.textContent = pick();
     widget.classList.add('flex');
     clearTimeout(timer);
     timer = setTimeout(() => widget.classList.remove('flex'), 1500);
-  });
+  };
 
   host.append(widget);
 }

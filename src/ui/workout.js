@@ -1,4 +1,5 @@
 import { el, topbar } from './dom.js';
+import { pokeTravis } from './travis.js';
 import { getWorkout } from '../workouts/index.js';
 import { formatTarget } from './format.js';
 import { saveSession } from '../repo.js';
@@ -38,6 +39,7 @@ export function renderWorkout(root, app) {
         onclick: () => {
           session.done = true;
           saveSession(session);
+          pokeTravis();
           app.go('home');
         },
       }),
