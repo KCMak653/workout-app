@@ -31,8 +31,12 @@ open http://localhost:8001 for the app itself.
 
     GET    /api/workouts             list plans (id + name)
     POST   /api/workouts             create plan  { id, name, items: [...] }
-    GET    /api/workouts/{id}        resolved plan (sections -> exercises + targets)
+    GET    /api/workouts/{id}        resolved plan (sections -> blocks)
     DELETE /api/workouts/{id}        remove plan
+
+    POST   /api/history/rows         append history rows (idempotent upsert)
+    GET    /api/history/rows         query (?exercise_id=, ?session_id=, ?since=)
+    GET    /api/history/export       full history as a JSON download (backup)
 
 A plan item is `{ exercise_id, section, position, target }` — the exercise
 info is joined in from the library at read time, the `target` (prescription)
@@ -57,3 +61,16 @@ lives on the plan.
   into its in-memory shape. The frontend loads plans from the API at boot.
 - Workout ids in the seed are `A`/`B` to match the `template_id` of sessions
   already saved in users' localStorage.
+
+## History (runtime user data)
+
+`session_entries` rows are written by the app at runtime and are NEVER
+touched by the seed. Scoped to the deployment's `PERSON`.
+
+Sync model (frontend `src/api-store.js`): localStorage is the fast,
+offline-proof path — rows append locally with `synced: false` and upload
+when possible; boot syncs pending rows up and remote rows down. The phone
+works fully offline; the server is the source of truth once reachable.
+
+**Backups:** `GET /api/history/export` downloads the person's entire history
+as JSON. The SQLite volume holds the only server copy — export occasionally.

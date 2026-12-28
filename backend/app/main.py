@@ -4,6 +4,7 @@
 import json
 import os
 from contextlib import asynccontextmanager
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import List, Optional
 
@@ -14,11 +15,13 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .db import get_db, init_db
-from .models import Exercise, Person, Workout, WorkoutItem
+from .models import Exercise, Person, SessionEntry, Workout, WorkoutItem
 from .schemas import (
     ExerciseCreate,
     ExerciseOut,
     ExercisePatch,
+    HistoryRowIn,
+    HistoryRowOut,
     PlanBlock,
     PlanExercise,
     PlanOut,
@@ -226,6 +229,77 @@ def delete_workout(workout_id: str, db: Session = Depends(get_db)):
         raise HTTPException(404, "Workout not found")
     db.delete(workout)
     db.commit()
+
+
+# --- history ---
+# Runtime user data. Scoped to this deployment's PERSON. The seed never
+# touches these rows.
+
+
+@app.post("/api/history/rows", status_code=201)
+def append_history_rows(rows: List[HistoryRowIn], db: Session = Depends(get_db)):
+    """Append finished-exercise rows. Idempotent: same (session, exercise)
+    re-posted just overwrites — safe for offline-queue retries."""
+    person = PERSON or ""
+    for row in rows:
+        existing = db.get(SessionEntry, (person, row.session_id, row.exercise_id))
+        if existing:
+            existing.date = row.date
+            existing.template_id = row.template_id
+            existing.payload = row.payload
+        else:
+            db.add(SessionEntry(person=person, **row.model_dump()))
+    db.commit()
+    return {"ok": True, "count": len(rows)}
+
+
+@app.get("/api/history/rows", response_model=List[HistoryRowOut])
+def get_history_rows(
+    exercise_id: Optional[str] = None,
+    session_id: Optional[str] = None,
+    since: Optional[str] = Query(default=None, description="ISO date lower bound"),
+    db: Session = Depends(get_db),
+):
+    stmt = (
+        select(SessionEntry)
+        .where(SessionEntry.person == (PERSON or ""))
+        .order_by(SessionEntry.date.desc())
+    )
+    if exercise_id:
+        stmt = stmt.where(SessionEntry.exercise_id == exercise_id)
+    if session_id:
+        stmt = stmt.where(SessionEntry.session_id == session_id)
+    if since:
+        stmt = stmt.where(SessionEntry.date >= since)
+    return db.scalars(stmt).all()
+
+
+@app.get("/api/history/export")
+def export_history(db: Session = Depends(get_db)):
+    """One-click backup: this person's entire history as a JSON download."""
+    rows = db.scalars(
+        select(SessionEntry).where(SessionEntry.person == (PERSON or ""))
+    ).all()
+    payload = {
+        "person": PERSON,
+        "exported_at": datetime.now(timezone.utc).isoformat(),
+        "rows": [
+            {
+                "session_id": r.session_id,
+                "exercise_id": r.exercise_id,
+                "date": r.date,
+                "template_id": r.template_id,
+                "payload": r.payload,
+            }
+            for r in rows
+        ],
+    }
+    return JSONResponse(
+        payload,
+        headers={
+            "Content-Disposition": f'attachment; filename="history-{PERSON or "dev"}.json"'
+        },
+    )
 
 
 # --- frontend ---

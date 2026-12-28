@@ -9,6 +9,8 @@ import { renderPrevious } from './previous.js';
 import { renderSession } from './session.js';
 import { mountTravis } from './travis.js';
 import { loadWorkouts } from '../workouts/index.js';
+import { setHistoryStore } from '../repo.js';
+import { makeApiStore, syncHistory } from '../api-store.js';
 
 export const app = {
   state: {
@@ -59,9 +61,15 @@ async function loadConfig() {
   }
 }
 
+// History goes through the API-backed store (local cache + offline queue).
+setHistoryStore(makeApiStore());
+
 await Promise.all([loadWorkouts(), loadConfig()]);
 app.render();
 mountTravis(app.state.config ?? {});
+
+// Background: upload any pending rows, pull remote history.
+syncHistory();
 
 // Offline support (requires HTTPS, so it is a no-op on plain http://localhost).
 if ('serviceWorker' in navigator) {

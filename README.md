@@ -41,10 +41,11 @@ per-exercise `done` flags as UI state):
 
     { session_id, exercise_id, date, template_id, payload }
 
-A row's existence means "done" — history has no done flags. This row schema
-is the contract for the future backend; `repo.js` routes history through a
-pluggable store (`setHistoryStore`) so the backend can be swapped without
-touching the UI.
+A row's existence means "done" — history has no done flags. Rows sync to
+the backend (`POST/GET /api/history/rows`) via `src/api-store.js`:
+localStorage is the offline-proof fast path, the server becomes the source
+of truth once reachable, and pending rows upload at boot. The store is
+pluggable (`setHistoryStore`) so the backend can change without touching UI.
 
 Entry payloads:
 

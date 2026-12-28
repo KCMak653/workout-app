@@ -62,6 +62,21 @@ class WorkoutSummary(BaseModel):
     name: str
 
 
+# --- history rows ---
+
+
+class HistoryRowIn(BaseModel):
+    session_id: str = Field(min_length=1)
+    exercise_id: str = Field(min_length=1)
+    date: str = Field(min_length=1)
+    template_id: str = Field(min_length=1)
+    payload: Dict[str, Any] = {}
+
+
+class HistoryRowOut(HistoryRowIn):
+    model_config = ConfigDict(from_attributes=True)
+
+
 # --- resolved plan (what the frontend renders) ---
 
 

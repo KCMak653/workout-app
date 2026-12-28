@@ -45,6 +45,22 @@ class Person(Base):
     travis_phrases: Mapped[list] = mapped_column(JSON, default=list)
 
 
+class SessionEntry(Base):
+    """One finished exercise in one finished session — a history row.
+    A row's existence means 'done'; there are no done flags.
+    Runtime user data: written by the app, NEVER touched by the seed."""
+
+    __tablename__ = "session_entries"
+
+    person: Mapped[str] = mapped_column(String(64), primary_key=True)
+    session_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    exercise_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+
+    date: Mapped[str] = mapped_column(String(40))        # ISO, denormalized
+    template_id: Mapped[str] = mapped_column(String(64))  # plan, denormalized
+    payload: Mapped[dict] = mapped_column(JSON, default=dict)  # {"sets":[...]} or {"duration_min":...}
+
+
 class Workout(Base):
     __tablename__ = "workouts"
 

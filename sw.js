@@ -1,7 +1,7 @@
 // Offline-first service worker.
 // Bump CACHE_VERSION whenever the precached files change.
 
-const CACHE_VERSION = 'sandi-workout-v15';
+const CACHE_VERSION = 'sandi-workout-v16';
 
 const ASSETS = [
   './',
@@ -10,6 +10,7 @@ const ASSETS = [
   './manifest.webmanifest',
   './src/storage.js',
   './src/repo.js',
+  './src/api-store.js',
   './src/workouts/index.js',
   './src/ui/app.js',
   './src/ui/dom.js',
