@@ -12,6 +12,7 @@ class ExerciseIn(BaseModel):
     unilateral: bool = False
     equipment: Optional[str] = None
     muscle_groups: Optional[List[str]] = None
+    sub_group: Optional[str] = None
     video_url: Optional[str] = None
     notes: Optional[str] = None
 
@@ -28,6 +29,7 @@ class ExercisePatch(BaseModel):
     unilateral: Optional[bool] = None
     equipment: Optional[str] = None
     muscle_groups: Optional[List[str]] = None
+    sub_group: Optional[str] = None
     video_url: Optional[str] = None
     notes: Optional[str] = None
 

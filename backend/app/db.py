@@ -58,6 +58,11 @@ def run_migrations():
         with engine.begin() as conn:
             conn.execute(text("ALTER TABLE workout_items ADD COLUMN superset VARCHAR(64)"))
 
+    exercise_columns = [c["name"] for c in inspect(engine).get_columns("exercises")]
+    if "sub_group" not in exercise_columns:
+        with engine.begin() as conn:
+            conn.execute(text("ALTER TABLE exercises ADD COLUMN sub_group VARCHAR(64)"))
+
     # One-time data migrations: recorded in schema_migrations, never re-run.
     from sqlalchemy import text as _text
 

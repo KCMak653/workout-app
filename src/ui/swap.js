@@ -18,7 +18,7 @@ export function renderSwap(root, app) {
   // this slot was already swapped, else the plan exercise's.
   const effective = slotExercise(workout, session, originalId);
 
-  root.append(topbar(`Swap: ${effective?.name ?? originalId}`, () => app.go(back)));
+  root.append(topbar(`Swap: ${effective?.name ?? getLibraryExercise(originalId)?.name ?? originalId}`, () => app.go(back)));
 
   // Exclusion set: everything in today's plan + substitutes already in use.
   const inPlan = new Set();
@@ -29,13 +29,10 @@ export function renderSwap(root, app) {
   }
   for (const sub of Object.values(session.substitutions ?? {})) inPlan.add(sub);
 
-  const groups = getLibraryExercise(originalId)?.muscle_groups ?? [];
-  const candidates = LIBRARY.filter(
-    (e) =>
-      e.id !== originalId &&
-      !inPlan.has(e.id) &&
-      (e.muscle_groups ?? []).some((g) => groups.includes(g)),
-  );
+  const group = getLibraryExercise(originalId)?.sub_group;
+  const candidates = group
+    ? LIBRARY.filter((e) => e.id !== originalId && !inPlan.has(e.id) && e.sub_group === group)
+    : [];
 
   if (LIBRARY.length === 0) {
     root.append(

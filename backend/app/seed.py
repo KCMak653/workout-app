@@ -92,42 +92,47 @@ EXERCISES = [
     dict(
         id="hip_abduction",
         kind="strength",
-        name="Hip Abduction",
+        name="Hip Abduction Machine",
         instructions="Seated on the machine, push your knees outward against the pads, then return slowly.",
         equipment="Abduction machine",
         muscle_groups=["glutes", "outer thigh"],
+        sub_group="hip_abduction",
     ),
     dict(
         id="hip_adduction",
         kind="strength",
-        name="Hip Adduction (Inner Thigh)",
+        name="Hip Adduction Machine (Inner Thigh)",
         instructions="Seated on the machine, squeeze your knees together against the pads, then release slowly.",
         equipment="Adduction machine",
         muscle_groups=["inner thigh"],
+        sub_group="hip_adduction",
     ),
     dict(
         id="leg_press",
         kind="strength",
-        name="Leg Press",
+        name="Leg Press Machine",
         instructions="Back flat against the pad. Push through your heels, then return slowly.",
         equipment="Leg press machine",
         muscle_groups=["quads", "glutes"],
+        sub_group="squat_pattern",
     ),
     dict(
         id="leg_curls",
         kind="strength",
-        name="Leg Curls",
+        name="Lying Leg Curl",
         instructions="Curl your heels toward your bottom, then lower slowly.",
         equipment="Leg curl machine",
         muscle_groups=["hamstrings"],
+        sub_group="leg_curl",
     ),
     dict(
         id="leg_extension",
         kind="strength",
-        name="Leg Extension",
+        name="Leg Extension Machine",
         instructions="Seated on the machine, straighten your legs against the pad, then lower slowly.",
         equipment="Leg extension machine",
         muscle_groups=["quads"],
+        sub_group="leg_extension",
     ),
     dict(
         id="romanian_deadlift",
@@ -136,6 +141,7 @@ EXERCISES = [
         instructions="Hold dumbbells in front of your thighs. Push your hips back and lower, keeping your back flat, then stand.",
         equipment="Dumbbells",
         muscle_groups=["hamstrings", "glutes", "back"],
+        sub_group="hip_hinge",
     ),
     dict(
         id="cable_row",
@@ -144,22 +150,25 @@ EXERCISES = [
         instructions="Sit tall, pull the handle to your stomach, squeeze your shoulder blades, then return.",
         equipment="Cable row machine",
         muscle_groups=["back", "biceps"],
+        sub_group="row_horizontal",
     ),
     dict(
         id="lat_pulldown",
         kind="strength",
-        name="Lat Pulldown",
+        name="Lat Pulldown Machine",
         instructions="Grip the bar wide, pull it down to your chest, squeeze your back, then let it rise slowly.",
         equipment="Lat pulldown machine",
         muscle_groups=["back", "biceps"],
+        sub_group="lat_vertical",
     ),
     dict(
         id="chest_press",
         kind="strength",
-        name="Chest Press",
+        name="Chest Press Machine",
         instructions="Handles at chest height. Press out smoothly without locking your elbows.",
         equipment="Chest press machine",
         muscle_groups=["chest", "triceps"],
+        sub_group="chest_press",
     ),
     dict(
         id="shoulder_press",
@@ -168,6 +177,7 @@ EXERCISES = [
         instructions="Dumbbells at shoulder height. Press straight up, then lower slowly.",
         equipment="Dumbbells",
         muscle_groups=["shoulders", "triceps"],
+        sub_group="shoulder_press",
     ),
     dict(
         id="reverse_pec_deck",
@@ -176,6 +186,7 @@ EXERCISES = [
         instructions="Face the pad, grip the handles, pull them apart by squeezing your shoulder blades, then return.",
         equipment="Pec deck machine",
         muscle_groups=["rear delts", "upper back"],
+        sub_group="rear_delt",
     ),
     # --- Marv's exercises (variants are separate rows; see TODO in models.py) ---
     dict(
@@ -223,31 +234,35 @@ EXERCISES = [
         unilateral=True,
         equipment="Cable row machine",
         muscle_groups=["back", "biceps"],
+        sub_group="row_horizontal",
     ),
     dict(
         id="leg_extension_single_leg",
         kind="strength",
-        name="Single-Leg Leg Extension",
+        name="Single-Leg Leg Extension Machine",
         instructions="Seated on the machine, straighten one leg against the pad, then lower slowly. Do all reps on one side, then switch.",
         unilateral=True,
         equipment="Leg extension machine",
         muscle_groups=["quads"],
+        sub_group="leg_extension",
     ),
     dict(
         id="lat_pulldown_overhand",
         kind="strength",
-        name="Lat Pulldown, Overhand Grip",
+        name="Lat Pulldown Machine, Overhand Grip",
         instructions="Grip the bar overhand, pull it down to your chest, squeeze your back, then let it rise slowly.",
         equipment="Lat pulldown machine",
         muscle_groups=["back", "biceps"],
+        sub_group="lat_vertical",
     ),
     dict(
         id="lat_pulldown_underhand",
         kind="strength",
-        name="Lat Pulldown, Underhand Grip",
+        name="Lat Pulldown Machine, Underhand Grip",
         instructions="Grip the bar underhand, pull it down to your chest, squeeze your back, then let it rise slowly.",
         equipment="Lat pulldown machine",
         muscle_groups=["back", "biceps"],
+        sub_group="lat_vertical",
     ),
     dict(
         id="incline_db_chest_press",
@@ -256,15 +271,17 @@ EXERCISES = [
         instructions="On a slight incline bench, dumbbells at chest height. Press up smoothly, then lower slowly.",
         equipment="Dumbbells, incline bench",
         muscle_groups=["chest", "triceps", "shoulders"],
+        sub_group="chest_press",
     ),
     dict(
         id="leg_press_single_leg",
         kind="strength",
-        name="Single-Leg Leg Press",
+        name="Single-Leg Leg Press Machine",
         instructions="One foot on the pad. Push through your heel, then return slowly. Do all reps on one side, then switch.",
         unilateral=True,
         equipment="Leg press machine",
         muscle_groups=["quads", "glutes"],
+        sub_group="squat_pattern",
     ),
     dict(
         id="diagonal_cable",
@@ -274,6 +291,7 @@ EXERCISES = [
         unilateral=True,
         equipment="Cable machine",
         muscle_groups=["core", "obliques"],
+        sub_group="core_resistance",
     ),
     dict(
         id="db_hammer_curls",
@@ -282,15 +300,17 @@ EXERCISES = [
         instructions="Dumbbells at your sides, palms facing in. Curl up, then lower slowly.",
         equipment="Dumbbells",
         muscle_groups=["biceps"],
+        sub_group="biceps",
     ),
     dict(
         id="rotary_torso",
         kind="strength",
-        name="Rotary Torso",
+        name="Rotary Torso Machine",
         instructions="Seated on the machine, rotate your torso to one side against the pad, then return slowly. Do all reps one way, then switch.",
         unilateral=True,
         equipment="Rotary torso machine",
         muscle_groups=["core", "obliques"],
+        sub_group="core_resistance",
     ),
     dict(
         id="one_arm_cable_row",
@@ -300,6 +320,7 @@ EXERCISES = [
         unilateral=True,
         equipment="Cable row machine",
         muscle_groups=["back", "biceps"],
+        sub_group="row_horizontal",
     ),
     dict(
         id="single_leg_lying_leg_curl",
@@ -309,14 +330,25 @@ EXERCISES = [
         unilateral=True,
         equipment="Leg curl machine",
         muscle_groups=["hamstrings"],
+        sub_group="leg_curl",
+    ),
+    dict(
+        id="seated_leg_curl",
+        kind="strength",
+        name="Seated Leg Curl",
+        instructions="Sit with the pad behind your ankles and the thigh pad snug. Curl your heels down and under the seat. Control the return.",
+        equipment="Leg curl machine",
+        muscle_groups=["hamstrings"],
+        sub_group="leg_curl",
     ),
     dict(
         id="chest_press_elbows_in",
         kind="strength",
-        name="Chest Press, Elbows In",
+        name="Chest Press Machine, Elbows In",
         instructions="Handles at chest height, elbows tucked close to your body. Press out smoothly, then return slowly.",
         equipment="Chest press machine",
         muscle_groups=["chest", "triceps"],
+        sub_group="chest_press",
     ),
     dict(
         id="hip_thrust",
@@ -326,6 +358,7 @@ EXERCISES = [
         unilateral=True,
         equipment="Hip thrust machine",
         muscle_groups=["glutes", "hamstrings"],
+        sub_group="hip_thrust",
     ),
     dict(
         id="pallof_press",
@@ -335,6 +368,7 @@ EXERCISES = [
         unilateral=True,
         equipment="Cable machine or band",
         muscle_groups=["core", "obliques"],
+        sub_group="core_resistance",
     ),
     # --- KC's exercises ---
     dict(
@@ -422,6 +456,7 @@ EXERCISES = [
         instructions="Hold the bar in front of your thighs. Push your hips back and lower, keeping your back flat, then stand.",
         equipment="Barbell",
         muscle_groups=["hamstrings", "glutes", "back"],
+        sub_group="hip_hinge",
     ),
     dict(
         id="bulgarian_split_squat",
@@ -431,6 +466,7 @@ EXERCISES = [
         unilateral=True,
         equipment="Dumbbells, bench",
         muscle_groups=["quads", "glutes"],
+        sub_group="squat_pattern",
     ),
     dict(
         id="one_arm_db_row",
@@ -440,6 +476,7 @@ EXERCISES = [
         unilateral=True,
         equipment="Dumbbell, bench",
         muscle_groups=["back", "biceps"],
+        sub_group="row_horizontal",
     ),
     dict(
         id="one_arm_db_shoulder_press",
@@ -449,6 +486,7 @@ EXERCISES = [
         unilateral=True,
         equipment="Dumbbell",
         muscle_groups=["shoulders", "triceps"],
+        sub_group="shoulder_press",
     ),
     dict(
         id="wide_pause_squat_frog_pumps",
@@ -496,6 +534,7 @@ EXERCISES = [
         instructions="Shoulders against the pad, drive your hips up, squeeze your glutes at the top, then lower slowly.",
         equipment="Hip thrust machine",
         muscle_groups=["glutes", "hamstrings"],
+        sub_group="hip_thrust",
     ),
     dict(
         id="walking_lunges",
@@ -503,6 +542,7 @@ EXERCISES = [
         name="Walking Lunges",
         instructions="Step forward into a lunge, then step straight through into the next one, traveling forward. Add weight if it feels easy.",
         muscle_groups=["quads", "glutes"],
+        sub_group="squat_pattern",
     ),
     dict(
         id="power_squat_machine",
@@ -511,6 +551,7 @@ EXERCISES = [
         instructions="Feet on the platform, sit back and down, then drive through your heels to stand.",
         equipment="Power squat machine",
         muscle_groups=["quads", "glutes"],
+        sub_group="squat_pattern",
     ),
     dict(
         id="close_grip_cable_row",
@@ -519,6 +560,7 @@ EXERCISES = [
         instructions="Close-grip handle. Sit tall, lean forward slightly, pull the handle to your stomach with a scooping motion, elbows in, then return.",
         equipment="Cable row machine",
         muscle_groups=["back", "biceps"],
+        sub_group="row_horizontal",
     ),
     dict(
         id="barbell_bench_press",
@@ -527,6 +569,7 @@ EXERCISES = [
         instructions="Lying on the bench, bar over your chest. Lower to your chest, then press up smoothly.",
         equipment="Barbell, bench",
         muscle_groups=["chest", "triceps", "shoulders"],
+        sub_group="chest_press",
     ),
     dict(
         id="cable_crunches",
@@ -535,6 +578,7 @@ EXERCISES = [
         instructions="Kneeling facing the cable, rope behind your head. Crunch down, bringing your ribs toward your hips, then return slowly.",
         equipment="Cable machine",
         muscle_groups=["core"],
+        sub_group="core_resistance",
     ),
     # --- KC "no neck" swaps ---
     dict(
@@ -553,14 +597,16 @@ EXERCISES = [
         unilateral=True,
         equipment="Dumbbells",
         muscle_groups=["hamstrings", "glutes", "back"],
+        sub_group="hip_hinge",
     ),
     dict(
         id="wide_grip_row",
         kind="strength",
-        name="Wide Grip Row",
+        name="Wide Grip Cable Row",
         instructions="Wide handle. Sit tall, pull toward your chest with elbows flared, squeeze your shoulder blades, then return.",
         equipment="Cable row machine",
         muscle_groups=["back", "rear delts"],
+        sub_group="row_horizontal",
     ),
     dict(
         id="sit_up",
@@ -576,6 +622,7 @@ EXERCISES = [
         instructions="Arms nearly straight, arc the weight from over your chest back behind your head, feeling your lats stretch, then pull back over.",
         equipment="Cable machine or dumbbell",
         muscle_groups=["back"],
+        sub_group="lat_vertical",
     ),
     dict(
         id="stairmaster",
@@ -591,6 +638,7 @@ EXERCISES = [
         instructions="Seated at the machine, bring the handles together in front of your chest in a wide arc, then return slowly.",
         equipment="Pec deck machine",
         muscle_groups=["chest"],
+        sub_group="chest_fly",
     ),
     dict(
         id="tricep_pushdown",
@@ -599,6 +647,7 @@ EXERCISES = [
         instructions="Stand at the cable, elbows pinned to your sides. Push the bar down until your arms are straight, then return slowly.",
         equipment="Cable machine",
         muscle_groups=["triceps"],
+        sub_group="triceps",
     ),
 ]
 

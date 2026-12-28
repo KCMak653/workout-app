@@ -29,6 +29,7 @@ class Exercise(Base):
     # Room to grow — optional enrichment, all nullable.
     equipment: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
     muscle_groups: Mapped[Optional[List[str]]] = mapped_column(JSON, nullable=True)
+    sub_group: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
     video_url: Mapped[Optional[str]] = mapped_column(String(500), nullable=True)
     notes: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
 
