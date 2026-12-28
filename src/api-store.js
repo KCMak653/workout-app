@@ -19,6 +19,7 @@ const toServerRow = (r) => ({
   date: r.date,
   template_id: r.template_id,
   payload: r.payload,
+  substituted_for: r.substituted_for ?? null,
 });
 
 async function flushPending() {

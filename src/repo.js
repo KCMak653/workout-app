@@ -5,7 +5,7 @@
 // any object with { loadRows(), appendRows(rows) }. Today it's localStorage;
 // later it's an API client — swap with setHistoryStore() and nothing else
 // in the app changes. The row schema is the contract:
-//   { session_id, exercise_id, date, template_id, payload }
+//   { session_id, exercise_id, date, template_id, payload, substituted_for? }
 // A row's existence means "done" — no done flags in history.
 
 import { load, save } from './storage.js';
@@ -54,7 +54,27 @@ export function startSession(templateId) {
     date: new Date().toISOString(),
     template_id: templateId,
     entries: {},
+    // Per-session exercise swaps: { original_id: substitute_id }.
+    // Temporal by nature — the plan template is never touched, and a new
+    // session starts with an empty map.
+    substitutions: {},
   };
+}
+
+// The exercise actually rendered/logged for a plan slot: plan ⊕ substitutions.
+export function effectiveId(session, exerciseId) {
+  return session.substitutions?.[exerciseId] ?? exerciseId;
+}
+
+// Swap a plan exercise for a library exercise, today only. Allowed anytime,
+// even after logging: partial data stays on the original, marked not-done,
+// so it self-cleans (a not-done entry never becomes a history row).
+export function swapExercise(session, originalId, substituteId) {
+  session.substitutions = session.substitutions ?? {};
+  session.substitutions[originalId] = substituteId;
+  const entry = session.entries[originalId];
+  if (entry) entry.done = false;
+  saveSession(session);
 }
 
 export function saveSession(session) {
@@ -74,12 +94,18 @@ export function finishSession(session) {
     if (entry?.done !== true || !entryHasData(entry)) continue;
     const payload = { ...entry };
     delete payload.done;
+    // A row for a substitute exercise records which plan exercise it
+    // stood in for (its own exercise_id, the session's template_id).
+    const substituted_for = Object.entries(session.substitutions ?? {}).find(
+      ([, sub]) => sub === exercise_id,
+    )?.[0];
     rows.push({
       session_id: session.id,
       exercise_id,
       date: session.date,
       template_id: session.template_id,
       payload,
+      substituted_for: substituted_for ?? null,
     });
   }
   historyStore.appendRows(rows);
@@ -103,11 +129,13 @@ export function getCompletedSessions() {
         date: row.date,
         template_id: row.template_id,
         entries: {},
+        substitutions: {},
         done: true,
       };
       byId.set(row.session_id, s);
     }
     s.entries[row.exercise_id] = row.payload;
+    if (row.substituted_for) s.substitutions[row.substituted_for] = row.exercise_id;
   }
   return [...byId.values()].sort((a, b) => new Date(b.date) - new Date(a.date));
 }

@@ -3,6 +3,7 @@ import { pokeTravis } from './travis.js';
 import { getWorkout } from '../workouts/index.js';
 import { formatTarget } from './format.js';
 import { finishSession } from '../repo.js';
+import { slotExercise } from '../library.js';
 
 export function renderWorkout(root, app) {
   const session = app.state.session;
@@ -13,10 +14,13 @@ export function renderWorkout(root, app) {
   for (const section of workout.sections) {
     root.append(el('h2', { text: section.name }));
     for (const block of section.blocks) {
+      // Render plan ⊕ substitutions: names/flags follow the effective
+      // (possibly swapped-in) exercise; targets stay the plan's.
       if (block.type === 'superset') {
-        const done = block.exercise_ids.every((id) => session.entries[id]?.done === true);
-        const names = block.exercise_ids
-          .map((id) => workout.exercises[id]?.name)
+        const slots = block.exercise_ids.map((id) => slotExercise(workout, session, id));
+        const done = slots.every((ex) => ex && session.entries[ex.id]?.done === true);
+        const names = slots
+          .map((ex) => ex?.name)
           .filter(Boolean)
           .join(' + ');
         root.append(
@@ -35,8 +39,8 @@ export function renderWorkout(root, app) {
         continue;
       }
       const id = block.exercise_ids[0];
-      const exercise = workout.exercises[id];
-      const done = session.entries[id]?.done === true;
+      const exercise = slotExercise(workout, session, id);
+      const done = session.entries[exercise.id]?.done === true;
       root.append(
         el(
           'button',

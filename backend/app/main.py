@@ -252,6 +252,7 @@ def append_history_rows(rows: List[HistoryRowIn], db: Session = Depends(get_db))
             existing.date = row.date
             existing.template_id = row.template_id
             existing.payload = row.payload
+            existing.substituted_for = row.substituted_for
         else:
             db.add(SessionEntry(person=person, **row.model_dump()))
         stored += 1
@@ -300,6 +301,7 @@ def export_history(db: Session = Depends(get_db), key: Optional[str] = None):
                 "date": r.date,
                 "template_id": r.template_id,
                 "payload": r.payload,
+                "substituted_for": r.substituted_for,
             }
             for r in rows
             if _has_data(r.payload)

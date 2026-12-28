@@ -3,6 +3,7 @@ import { pokeTravis } from './travis.js';
 import { getWorkout } from '../workouts/index.js';
 import { formatTarget, summarizeEntry } from './format.js';
 import { getPreviousEntry, saveSession, getUnit } from '../repo.js';
+import { slotExercise } from '../library.js';
 
 const num = (value) => (value === '' || value == null ? null : Number(value));
 
@@ -10,18 +11,21 @@ export function renderExercise(root, app) {
   const exerciseId = app.state.exerciseId;
   const session = app.state.session;
   const workout = getWorkout(session.template_id);
-  const exercise = workout.exercises[exerciseId];
-  const previous = getPreviousEntry(exerciseId, session.id);
+  // Resolve the plan slot: a per-session substitution may have replaced the
+  // plan exercise (the substitute inherits the original's prescription).
+  const exercise = slotExercise(workout, session, exerciseId);
+  const effId = exercise.id;
+  const previous = getPreviousEntry(effId, session.id);
 
   // Prefill: current session entry, else last time, else blank.
-  let entry = session.entries[exerciseId];
+  let entry = session.entries[effId];
   if (!entry) {
     entry = previous ? structuredClone(previous) : blankEntry(exercise);
     delete entry.done; // completion is per-session, never copied from last time
   }
 
   const commit = () => {
-    session.entries[exerciseId] = entry;
+    session.entries[effId] = entry;
     saveSession(session);
   };
 
@@ -63,6 +67,17 @@ export function renderExercise(root, app) {
     root.append(cardioFields(entry, commit));
   } else {
     root.append(strengthFields(entry, exercise, commit, app));
+  }
+
+  // Strength exercises can be swapped for a library exercise, today only.
+  if (workout.exercises[exerciseId]?.kind === 'strength') {
+    root.append(
+      el('button', {
+        class: 'btn ghost',
+        text: 'Swap exercise',
+        onclick: () => app.go('swap', { swapFor: exerciseId, swapBack: 'exercise' }),
+      }),
+    );
   }
 
   root.append(

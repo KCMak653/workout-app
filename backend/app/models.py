@@ -73,6 +73,9 @@ class SessionEntry(Base):
     date: Mapped[str] = mapped_column(String(40))        # ISO, denormalized
     template_id: Mapped[str] = mapped_column(String(64))  # plan, denormalized
     payload: Mapped[dict] = mapped_column(JSON, default=dict)  # {"sets":[...]} or {"duration_min":...}
+    # Per-session substitution: this row's exercise stood in for the plan's
+    # original exercise (today only — the plan template is never touched).
+    substituted_for: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
 
 
 class Workout(Base):

@@ -5,10 +5,12 @@ import { renderChoose } from './choose.js';
 import { renderWorkout } from './workout.js';
 import { renderExercise } from './exercise.js';
 import { renderSuperset } from './superset.js';
+import { renderSwap } from './swap.js';
 import { renderPrevious } from './previous.js';
 import { renderSession } from './session.js';
 import { mountTravis } from './travis.js';
 import { loadWorkouts } from '../workouts/index.js';
+import { loadLibrary } from '../library.js';
 import { setHistoryStore } from '../repo.js';
 import { makeApiStore, syncHistory } from '../api-store.js';
 
@@ -19,6 +21,8 @@ export const app = {
     pastSession: null,
     exerciseId: null,
     superset: null,
+    swapFor: null,
+    swapBack: null,
   },
 
   go(screen, patch = {}) {
@@ -37,6 +41,7 @@ export const app = {
       workout: renderWorkout,
       exercise: renderExercise,
       superset: renderSuperset,
+      swap: renderSwap,
       previous: renderPrevious,
       session: renderSession,
     };
@@ -69,7 +74,7 @@ async function loadConfig() {
 // History goes through the API-backed store (local cache + offline queue).
 setHistoryStore(makeApiStore());
 
-await Promise.all([loadWorkouts(), loadConfig()]);
+await Promise.all([loadWorkouts(), loadConfig(), loadLibrary()]);
 app.render();
 mountTravis(app.state.config ?? {});
 
