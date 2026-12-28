@@ -210,7 +210,7 @@ EXERCISES = [
     ),
     dict(
         id="standing_calf_raise",
-        kind="strength",
+        kind="mobility",
         name="Standing Calf Raise",
         instructions="Stand tall, push up onto your toes, pause at the top, then lower slowly.",
         muscle_groups=["calves"],
