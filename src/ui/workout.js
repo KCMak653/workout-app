@@ -2,7 +2,7 @@ import { el, topbar } from './dom.js';
 import { pokeTravis } from './travis.js';
 import { getWorkout } from '../workouts/index.js';
 import { formatTarget } from './format.js';
-import { saveSession } from '../repo.js';
+import { finishSession } from '../repo.js';
 
 export function renderWorkout(root, app) {
   const session = app.state.session;
@@ -59,8 +59,7 @@ export function renderWorkout(root, app) {
         class: 'btn',
         text: '🎉 Done — finish workout',
         onclick: () => {
-          session.done = true;
-          saveSession(session);
+          finishSession(session);
           pokeTravis();
           app.go('home');
         },

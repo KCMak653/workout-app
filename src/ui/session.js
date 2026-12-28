@@ -29,11 +29,13 @@ export function renderSession(root, app) {
         const exercise = workout?.exercises[id];
         if (!exercise) continue;
         const entry = session.entries[id];
+        // In history a recorded entry IS a completed one — there are no
+        // done flags stored, existence means done.
         root.append(
           el('div', { class: 'exercise-row readonly' + (block.type === 'superset' ? ' in-superset' : '') }, [
             el('span', {
               class: 'name',
-              text: (entry?.done ? '✓ ' : '') + exercise.name,
+              text: (entry ? '✓ ' : '') + exercise.name,
             }),
             el('span', {
               class: 'sub',

@@ -28,21 +28,28 @@ Then open <http://localhost:8001>.
 
 ## Stored data
 
-Sessions live under the `sandi-workout` `localStorage` key:
+Sessions live under the `sandi-workout` `localStorage` key (v3):
 
-    { schema_version, settings, sessions: [...] }
+    { schema_version, settings, active_sessions: [...], entries: [...] }
 
-Each session:
+`active_sessions` are workouts in progress (client-side only; entries keep
+per-exercise `done` flags as UI state):
 
-    { id, date, template_id, entries: { <exercise_id>: <entry> }, done? }
+    { id, date, template_id, entries: { <exercise_id>: <entry> } }
 
-An entry holds **actual input plus a completion flag**:
+`entries` are flat **history rows**, one per finished exercise:
 
-- cardio:    `{ duration_min, incline, pace, done? }`
-- strength:  `{ sets: [ { reps?, seconds?, weight? } ], done? }`
+    { session_id, exercise_id, date, template_id, payload }
 
-`done` is set by the exercise screen's **Done** button and drives the ✓ /
-strikethrough on the workout screen. It is never copied when prefilling.
+A row's existence means "done" — history has no done flags. This row schema
+is the contract for the future backend; `repo.js` routes history through a
+pluggable store (`setHistoryStore`) so the backend can be swapped without
+touching the UI.
+
+Entry payloads:
+
+- cardio:    `{ duration_min, incline, pace }`
+- strength:  `{ sets: [ { reps?, seconds?, weight? } ] }`
 
 Prescriptions (`target`) live on workout items in the backend and are
 display-only.
