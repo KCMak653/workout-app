@@ -69,6 +69,7 @@ def run_migrations():
     with engine.begin() as conn:
         conn.execute(_text("CREATE TABLE IF NOT EXISTS schema_migrations (name TEXT PRIMARY KEY)"))
     _run_once("purge_empty_session_entries", _purge_empty_session_entries)
+    _run_once("remove_hip_thrust_exercise", _remove_hip_thrust_exercise)
 
 
 def _run_once(name, fn):
@@ -97,6 +98,17 @@ def _purge_empty_session_entries(db):
     for row in db.scalars(select(SessionEntry)).all():
         if not payload_has_data(row.payload):
             db.delete(row)
+
+
+def _remove_hip_thrust_exercise(db):
+    """One-off: drop the unused single-leg hip thrust variant.
+    session_entries rows that reference it keep working (name falls back
+    to the raw id in history views)."""
+    from .models import Exercise
+
+    ex = db.get(Exercise, "hip_thrust")
+    if ex is not None:
+        db.delete(ex)
 
 
 def get_db():

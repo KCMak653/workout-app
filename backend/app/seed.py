@@ -351,16 +351,6 @@ EXERCISES = [
         sub_group="chest_press",
     ),
     dict(
-        id="hip_thrust",
-        kind="strength",
-        name="Hip Thrust Machine, Single Leg",
-        instructions="Shoulders against the pad, drive your hips up, squeeze your glutes at the top, then lower slowly. Do all reps one side, then switch.",
-        unilateral=True,
-        equipment="Hip thrust machine",
-        muscle_groups=["glutes", "hamstrings"],
-        sub_group="hip_thrust",
-    ),
-    dict(
         id="pallof_press",
         kind="strength",
         name="Pallof Press (Cable or Band)",
