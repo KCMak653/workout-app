@@ -563,6 +563,14 @@ EXERCISES = [
         equipment="Pec deck machine",
         muscle_groups=["chest"],
     ),
+    dict(
+        id="tricep_pushdown",
+        kind="strength",
+        name="Tricep Pushdown",
+        instructions="Stand at the cable, elbows pinned to your sides. Push the bar down until your arms are straight, then return slowly.",
+        equipment="Cable machine",
+        muscle_groups=["triceps"],
+    ),
 ]
 
 
@@ -579,6 +587,7 @@ WORKOUTS = [
             ("Core", "bird_dog", {"sets": 2, "reps": 15}),
             ("Core", "squats", {"sets": 2, "reps": 10}),
             ("Weights", "hip_abduction", {"sets": 3, "reps": 15}),
+            ("Weights", "hip_adduction", {"sets": 3, "reps": 15}),
             ("Weights", "leg_press", {"sets": 3, "reps": 10}),
             ("Weights", "cable_row", {"sets": 3, "reps": 10}),
             ("Weights", "chest_press", {"sets": 3, "reps": 10}),
@@ -596,11 +605,13 @@ WORKOUTS = [
             ("Core", "side_plank", {"sets": 2, "seconds": 20}),
             ("Core", "glute_bridge", {"sets": 2, "reps": 20}),
             ("Core", "squats", {"sets": 2, "reps": 10}),
+            ("Weights", "hip_abduction", {"sets": 3, "reps": 15}),
             ("Weights", "hip_adduction", {"sets": 3, "reps": 15}),
             ("Weights", "romanian_deadlift", {"sets": 3, "reps": 10}),
             ("Weights", "lat_pulldown", {"sets": 3, "reps": 10}),
             ("Weights", "reverse_pec_deck", {"sets": 3, "reps": 10}),
             ("Weights", "leg_extension", {"sets": 3, "reps": 10}),
+            ("Weights", "tricep_pushdown", {"sets": 3, "reps": 10}),
             ("Outro Cardio", "treadmill_cooldown", {"duration_min": 20}),
         ],
     },
