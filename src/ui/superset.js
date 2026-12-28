@@ -48,8 +48,14 @@ export function renderSuperset(root, app) {
 
   const allDone = () => exercises.every((ex) => entries[ex.id].done === true);
 
+  // Rounds grow past the plan if the user adds extras (sets persist per exercise).
+  const rounds = Math.max(
+    block.rounds,
+    ...exercises.map((ex) => entries[ex.id].sets?.length ?? 0),
+  );
+
   root.append(topbar(block.sectionName, () => app.go('workout')));
-  root.append(el('p', { class: 'prev', text: `${block.rounds} rounds — do set 1 of each, then set 2, …` }));
+  root.append(el('p', { class: 'prev', text: `${rounds} rounds — do set 1 of each, then set 2, …` }));
 
   const field = (label, value, oninput) =>
     el('div', { class: 'field' }, [
@@ -66,7 +72,7 @@ export function renderSuperset(root, app) {
       }),
     ]);
 
-  for (let r = 0; r < block.rounds; r++) {
+  for (let r = 0; r < rounds; r++) {
     root.append(el('h2', { text: `Round ${r + 1}` }));
     for (const ex of exercises) {
       const entry = entries[ex.id];
@@ -105,6 +111,22 @@ export function renderSuperset(root, app) {
       );
     }
   }
+
+  root.append(
+    el('button', {
+      class: 'btn secondary',
+      text: '+ Add Round',
+      onclick: () => {
+        for (const ex of exercises) {
+          if (ex.kind === 'cardio') continue;
+          const sets = entries[ex.id].sets;
+          sets.push(blankSet(sets.at(-1)?.weight ?? null));
+        }
+        commit();
+        app.render();
+      },
+    }),
+  );
 
   root.append(
     el('div', { class: 'footer-actions' }, [

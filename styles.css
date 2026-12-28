@@ -14,7 +14,7 @@
   --done-bg: #e4fbf5;
   --radius: 18px;
   --radius-sm: 12px;
-  --font: 20px;
+  --font: 23px;
   --shadow: 0 6px 16px rgba(13, 148, 136, 0.18);
 }
 
@@ -211,7 +211,7 @@ button { font: inherit; cursor: pointer; }
 }
 
 .superset-target {
-  font-size: 0.8rem;
+  font-size: 0.9rem;
   color: var(--muted);
   margin: -2px 0 6px 2px;
 }
@@ -243,7 +243,7 @@ button { font: inherit; cursor: pointer; }
 .field { display: flex; flex-direction: column; }
 
 .field label {
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   color: var(--muted);
   margin-bottom: 4px;
   text-transform: uppercase;
