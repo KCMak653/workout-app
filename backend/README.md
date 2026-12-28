@@ -39,6 +39,10 @@ lives on the plan.
 
 ## Model notes
 
+- Set the `PERSON` env var per deployment (e.g. `PERSON=marv`) so each
+  person's app only lists their own plans. Unset = list all (local dev).
+  Plans carry a `person` column; `db.py` backfills existing rows on upgrade.
+
 - `id` is a slug (`leg_press`) matching the frontend's exercise ids, so the
   frontend can migrate later without a translation layer.
 - Prescriptions (sets/reps/duration) live on workout items, not exercises —

@@ -148,6 +148,165 @@ EXERCISES = [
         equipment="Pec deck machine",
         muscle_groups=["rear delts", "upper back"],
     ),
+    # --- Marv's exercises (variants are separate rows; see TODO in models.py) ---
+    dict(
+        id="side_plank_clamshell",
+        kind="strength",
+        name="Side Plank Clamshell",
+        instructions="Lie on your side, prop up on your forearm, then open and close your top knee like a clamshell while holding your hips up.",
+        unilateral=True,
+        muscle_groups=["core", "glutes", "obliques"],
+    ),
+    dict(
+        id="dead_bug",
+        kind="strength",
+        name="Dead Bug",
+        instructions="Lie on your back, arms up and knees bent at 90 degrees. Lower the opposite arm and leg toward the floor, then switch sides.",
+        unilateral=True,
+        muscle_groups=["core"],
+    ),
+    dict(
+        id="front_plank",
+        kind="strength",
+        name="Front Plank",
+        instructions="Prop up on your forearms and toes, body in a straight line, and hold. Start at 30 seconds and work up to 1 minute.",
+        muscle_groups=["core"],
+    ),
+    dict(
+        id="deep_squat_hold",
+        kind="strength",
+        name="Deep Squat Hold",
+        instructions="Sit into a deep squat and hold the bottom for 3 seconds, then stand. Hold onto something for balance if needed to start.",
+        muscle_groups=["quads", "glutes"],
+    ),
+    dict(
+        id="standing_calf_raise",
+        kind="strength",
+        name="Standing Calf Raise",
+        instructions="Stand tall, push up onto your toes, pause at the top, then lower slowly.",
+        muscle_groups=["calves"],
+    ),
+    dict(
+        id="cable_row_wide_grip",
+        kind="strength",
+        name="Cable Row, Wide Grip (One Arm)",
+        instructions="Using the wide bar one arm at a time, sit tall, pull toward your ribs, squeeze your shoulder blade, then return.",
+        unilateral=True,
+        equipment="Cable row machine",
+        muscle_groups=["back", "biceps"],
+    ),
+    dict(
+        id="leg_extension_single_leg",
+        kind="strength",
+        name="Single-Leg Leg Extension",
+        instructions="Seated on the machine, straighten one leg against the pad, then lower slowly. Do all reps on one side, then switch.",
+        unilateral=True,
+        equipment="Leg extension machine",
+        muscle_groups=["quads"],
+    ),
+    dict(
+        id="lat_pulldown_overhand",
+        kind="strength",
+        name="Lat Pulldown, Overhand Grip",
+        instructions="Grip the bar overhand, pull it down to your chest, squeeze your back, then let it rise slowly.",
+        equipment="Lat pulldown machine",
+        muscle_groups=["back", "biceps"],
+    ),
+    dict(
+        id="lat_pulldown_underhand",
+        kind="strength",
+        name="Lat Pulldown, Underhand Grip",
+        instructions="Grip the bar underhand, pull it down to your chest, squeeze your back, then let it rise slowly.",
+        equipment="Lat pulldown machine",
+        muscle_groups=["back", "biceps"],
+    ),
+    dict(
+        id="incline_db_chest_press",
+        kind="strength",
+        name="Incline Dumbbell Chest Press",
+        instructions="On a slight incline bench, dumbbells at chest height. Press up smoothly, then lower slowly.",
+        equipment="Dumbbells, incline bench",
+        muscle_groups=["chest", "triceps", "shoulders"],
+    ),
+    dict(
+        id="leg_press_single_leg",
+        kind="strength",
+        name="Single-Leg Leg Press",
+        instructions="One foot on the pad. Push through your heel, then return slowly. Do all reps on one side, then switch.",
+        unilateral=True,
+        equipment="Leg press machine",
+        muscle_groups=["quads", "glutes"],
+    ),
+    dict(
+        id="diagonal_cable",
+        kind="strength",
+        name="Diagonal Cable (Woodchop)",
+        instructions="Pull the cable diagonally across your body, rotating through your torso, then return slowly. Do all reps one way, then switch.",
+        unilateral=True,
+        equipment="Cable machine",
+        muscle_groups=["core", "obliques"],
+    ),
+    dict(
+        id="db_hammer_curls",
+        kind="strength",
+        name="Dumbbell Hammer Curls",
+        instructions="Dumbbells at your sides, palms facing in. Curl up, then lower slowly.",
+        equipment="Dumbbells",
+        muscle_groups=["biceps"],
+    ),
+    dict(
+        id="rotary_torso",
+        kind="strength",
+        name="Rotary Torso",
+        instructions="Seated on the machine, rotate your torso to one side against the pad, then return slowly. Do all reps one way, then switch.",
+        unilateral=True,
+        equipment="Rotary torso machine",
+        muscle_groups=["core", "obliques"],
+    ),
+    dict(
+        id="one_arm_cable_row",
+        kind="strength",
+        name="One-Arm Cable Row",
+        instructions="Single handle. Sit tall, pull the handle to your side, squeeze your shoulder blade, then return. Do all reps one side, then switch.",
+        unilateral=True,
+        equipment="Cable row machine",
+        muscle_groups=["back", "biceps"],
+    ),
+    dict(
+        id="single_leg_lying_leg_curl",
+        kind="strength",
+        name="Single-Leg Lying Leg Curl",
+        instructions="Lying on the machine, curl one heel toward your bottom, then lower slowly. Do all reps one side, then switch.",
+        unilateral=True,
+        equipment="Leg curl machine",
+        muscle_groups=["hamstrings"],
+    ),
+    dict(
+        id="chest_press_elbows_in",
+        kind="strength",
+        name="Chest Press, Elbows In",
+        instructions="Handles at chest height, elbows tucked close to your body. Press out smoothly, then return slowly.",
+        equipment="Chest press machine",
+        muscle_groups=["chest", "triceps"],
+    ),
+    dict(
+        id="hip_thrust",
+        kind="strength",
+        name="Hip Thrust",
+        instructions="Shoulders against the pad, drive your hips up, squeeze your glutes at the top, then lower slowly. Do all reps one side, then switch.",
+        unilateral=True,
+        equipment="Hip thrust machine",
+        muscle_groups=["glutes", "hamstrings"],
+    ),
+    dict(
+        id="pallof_press",
+        kind="strength",
+        name="Pallof Press (Cable or Band)",
+        instructions="Stand sideways to the cable, handle at your chest. Press straight out, resist the pull to rotate, then return. Do all reps one way, then switch.",
+        unilateral=True,
+        equipment="Cable machine or band",
+        muscle_groups=["core", "obliques"],
+    ),
 ]
 
 
@@ -157,6 +316,7 @@ WORKOUTS = [
     {
         "id": "A",
         "name": "Workout A",
+        "person": "sandi",
         "items": [
             ("Intro Cardio", "treadmill_warmup", {"duration_min": 10}),
             ("Core", "wall_sit", {"sets": 2, "seconds": 20}),
@@ -174,6 +334,7 @@ WORKOUTS = [
     {
         "id": "B",
         "name": "Workout B",
+        "person": "sandi",
         "items": [
             ("Intro Cardio", "treadmill_warmup", {"duration_min": 10}),
             ("Core", "side_plank", {"sets": 2, "seconds": 20}),
@@ -189,6 +350,55 @@ WORKOUTS = [
     },
 ]
 
+# Marv's core circuit — same in both his workouts, 3 rounds ("X3").
+MARV_CORE = [
+    ("Core (x3)", "bird_dog", {"sets": 3, "reps": 20}),
+    ("Core (x3)", "side_plank_clamshell", {"sets": 3, "reps": 10}),
+    ("Core (x3)", "dead_bug", {"sets": 3, "reps": 20}),
+    ("Core (x3)", "front_plank", {"sets": 3, "seconds": 30}),
+    ("Core (x3)", "deep_squat_hold", {"sets": 3, "reps": 10}),
+]
+
+WORKOUTS += [
+    {
+        "id": "marv-a",
+        "name": "Workout A",
+        "person": "marv",
+        "items": [
+            ("Intro Cardio", "treadmill_warmup", {"duration_min": 5}),
+            *MARV_CORE,
+            ("Weights", "hip_abduction", {"sets": 3, "reps": 15}),
+            ("Weights", "standing_calf_raise", {"sets": 3, "reps": 20}),
+            ("Weights", "cable_row_wide_grip", {"sets": 3, "reps": 10}),
+            ("Weights", "leg_extension_single_leg", {"sets": 2, "reps": 10}),
+            ("Weights", "lat_pulldown_overhand", {"sets": 3, "reps": 10}),
+            ("Weights", "incline_db_chest_press", {"sets": 2, "reps": 10}),
+            ("Weights", "leg_press_single_leg", {"sets": 3, "reps": 10}),
+            ("Weights", "diagonal_cable", {"sets": 2, "reps": 10}),
+            ("Weights", "db_hammer_curls", {"sets": 2, "reps": 10}),
+            ("Weights", "rotary_torso", {"sets": 3, "reps": 10}),
+        ],
+    },
+    {
+        "id": "marv-b",
+        "name": "Workout B",
+        "person": "marv",
+        "items": [
+            ("Intro Cardio", "treadmill_warmup", {"duration_min": 5}),
+            *MARV_CORE,
+            ("Weights", "hip_abduction", {"sets": 3, "reps": 15}),
+            ("Weights", "standing_calf_raise", {"sets": 3, "reps": 20}),
+            ("Weights", "one_arm_cable_row", {"sets": 3, "reps": 10}),
+            ("Weights", "single_leg_lying_leg_curl", {"sets": 2, "reps": 10}),
+            ("Weights", "lat_pulldown_underhand", {"sets": 3, "reps": 10}),
+            ("Weights", "chest_press_elbows_in", {"sets": 2, "reps": 10}),
+            ("Weights", "hip_thrust", {"sets": 3, "reps": 10}),
+            ("Weights", "pallof_press", {"sets": 2, "reps": 10}),
+            ("Weights", "db_hammer_curls", {"sets": 2, "reps": 10}),
+        ],
+    },
+]
+
 
 def seed_workouts(db):
     added, skipped = 0, 0
@@ -200,6 +410,7 @@ def seed_workouts(db):
             Workout(
                 id=data["id"],
                 name=data["name"],
+                person=data.get("person", ""),
                 items=[
                     WorkoutItem(
                         exercise_id=exercise_id,

@@ -29,6 +29,22 @@ def init_db():
     from . import models  # noqa: F401
 
     Base.metadata.create_all(engine)
+    run_migrations()
+
+
+def run_migrations():
+    """Tiny hand-rolled migrations for columns added after first deploy.
+    create_all only creates missing tables, it never alters existing ones."""
+    from sqlalchemy import inspect, text
+
+    columns = [c["name"] for c in inspect(engine).get_columns("workouts")]
+    if "person" not in columns:
+        with engine.begin() as conn:
+            conn.execute(
+                text("ALTER TABLE workouts ADD COLUMN person VARCHAR(64) DEFAULT '' NOT NULL")
+            )
+            # Only Sandi's deployment predates this column, so her plans backfill.
+            conn.execute(text("UPDATE workouts SET person = 'sandi' WHERE person = ''"))
 
 
 def get_db():

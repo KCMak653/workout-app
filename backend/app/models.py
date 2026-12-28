@@ -9,6 +9,13 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from .db import Base
 
 
+# TODO: exercise "variants" (e.g. single-leg vs bilateral leg extension,
+# overhand vs underhand pulldown) are currently separate rows with no link
+# between them. Revisit if the library grows much: consider a `family` field
+# or a parent_exercise_id so related variants can be grouped (mainly useful
+# for the substitution feature's suggestions).
+
+
 class Exercise(Base):
     __tablename__ = "exercises"
 
@@ -31,6 +38,7 @@ class Workout(Base):
 
     id: Mapped[str] = mapped_column(String(64), primary_key=True)  # slug, e.g. "sandi-a"
     name: Mapped[str] = mapped_column(String(200))
+    person: Mapped[str] = mapped_column(String(64), default="")  # whose plan this is
 
     items: Mapped[List["WorkoutItem"]] = relationship(
         "WorkoutItem",

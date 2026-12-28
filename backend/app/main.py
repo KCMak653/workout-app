@@ -114,9 +114,17 @@ def resolve_plan(workout):
     return PlanOut(id=workout.id, name=workout.name, sections=sections)
 
 
+# Set per deployment (e.g. PERSON=marv) so each person's app only lists
+# their own plans. Unset = show everything (local dev).
+PERSON = os.environ.get("PERSON")
+
+
 @app.get("/api/workouts", response_model=List[WorkoutSummary])
 def list_workouts(db: Session = Depends(get_db)):
-    return db.scalars(select(Workout).order_by(Workout.name)).all()
+    stmt = select(Workout).order_by(Workout.name)
+    if PERSON:
+        stmt = stmt.where(Workout.person == PERSON)
+    return db.scalars(stmt).all()
 
 
 @app.get("/api/workouts/{workout_id}", response_model=PlanOut)
