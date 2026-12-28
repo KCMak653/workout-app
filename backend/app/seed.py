@@ -703,7 +703,7 @@ WORKOUTS += [
             *MARV_CORE,
             ("Weights", "hip_abduction", {"sets": 3, "reps": 15}, "hips"),
             ("Weights", "standing_calf_raise", {"sets": 3, "reps": 20}, "hips"),
-            ("Weights", "machine_row", {"sets": 3, "reps": 10}),
+            ("Weights", "wide_grip_row", {"sets": 3, "reps": 10}),
             ("Weights", "leg_extension", {"sets": 3, "reps": 10}),
             ("Weights", "lat_pulldown_overhand", {"sets": 3, "reps": 10}),
             ("Weights", "incline_db_chest_press", {"sets": 2, "reps": 10}),
