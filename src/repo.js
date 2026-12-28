@@ -12,6 +12,17 @@ import { load, save } from './storage.js';
 
 // --- the swappable history store (default: localStorage) ---
 
+// An entry only counts as history if it holds at least one real value.
+// (Superset Done marks the whole group done — including untouched,
+// all-null entries. Those are not history.)
+export function entryHasData(entry) {
+  if (!entry) return false;
+  if (entry.sets) {
+    return entry.sets.some((s) => s.reps != null || s.seconds != null || s.weight != null);
+  }
+  return entry.duration_min != null || entry.incline != null || entry.pace != null;
+}
+
 const localStore = {
   loadRows() {
     return load().entries ?? [];
@@ -60,7 +71,7 @@ export function saveSession(session) {
 export function finishSession(session) {
   const rows = [];
   for (const [exercise_id, entry] of Object.entries(session.entries ?? {})) {
-    if (entry?.done !== true) continue;
+    if (entry?.done !== true || !entryHasData(entry)) continue;
     const payload = { ...entry };
     delete payload.done;
     rows.push({
@@ -84,6 +95,7 @@ export function finishSession(session) {
 export function getCompletedSessions() {
   const byId = new Map();
   for (const row of historyStore.loadRows()) {
+    if (!entryHasData(row.payload)) continue; // skip legacy empty junk
     let s = byId.get(row.session_id);
     if (!s) {
       s = {
@@ -104,7 +116,12 @@ export function getCompletedSessions() {
 export function getPreviousEntry(exerciseId, excludeSessionId) {
   const rows = historyStore
     .loadRows()
-    .filter((r) => r.exercise_id === exerciseId && r.session_id !== excludeSessionId)
+    .filter(
+      (r) =>
+        r.exercise_id === exerciseId &&
+        r.session_id !== excludeSessionId &&
+        entryHasData(r.payload),
+    )
     .sort((a, b) => new Date(b.date) - new Date(a.date));
   return rows[0]?.payload ?? null;
 }

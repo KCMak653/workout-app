@@ -41,7 +41,23 @@ PERSON = os.environ.get("PERSON")
 @asynccontextmanager
 async def lifespan(_app):
     init_db()
+    cleanup_empty_history_rows()
     yield
+
+
+def cleanup_empty_history_rows():
+    """Purge all-null junk rows (from before the has-data rule existed).
+    Runs at boot; cheap at this scale."""
+    from .db import SessionLocal
+
+    db = SessionLocal()
+    try:
+        for row in db.scalars(select(SessionEntry)).all():
+            if not _has_data(row.payload):
+                db.delete(row)
+        db.commit()
+    finally:
+        db.close()
 
 
 app = FastAPI(title="Workout App", lifespan=lifespan)
@@ -236,12 +252,29 @@ def delete_workout(workout_id: str, db: Session = Depends(get_db)):
 # touches these rows.
 
 
+def _has_data(payload: dict) -> bool:
+    """A row only counts if it holds at least one real value (superset Done
+    marks the whole group done, including untouched all-null entries)."""
+    if not isinstance(payload, dict):
+        return False
+    if "sets" in payload:
+        return any(
+            s.get("reps") is not None or s.get("seconds") is not None or s.get("weight") is not None
+            for s in payload.get("sets") or []
+        )
+    return any(payload.get(k) is not None for k in ("duration_min", "incline", "pace"))
+
+
 @app.post("/api/history/rows", status_code=201)
 def append_history_rows(rows: List[HistoryRowIn], db: Session = Depends(get_db)):
     """Append finished-exercise rows. Idempotent: same (session, exercise)
-    re-posted just overwrites — safe for offline-queue retries."""
+    re-posted just overwrites — safe for offline-queue retries.
+    Empty payloads (all-null) are accepted but never stored."""
     person = PERSON or ""
+    stored = 0
     for row in rows:
+        if not _has_data(row.payload):
+            continue
         existing = db.get(SessionEntry, (person, row.session_id, row.exercise_id))
         if existing:
             existing.date = row.date
@@ -249,8 +282,9 @@ def append_history_rows(rows: List[HistoryRowIn], db: Session = Depends(get_db))
             existing.payload = row.payload
         else:
             db.add(SessionEntry(person=person, **row.model_dump()))
+        stored += 1
     db.commit()
-    return {"ok": True, "count": len(rows)}
+    return {"ok": True, "count": stored}
 
 
 @app.get("/api/history/rows", response_model=List[HistoryRowOut])
@@ -271,7 +305,7 @@ def get_history_rows(
         stmt = stmt.where(SessionEntry.session_id == session_id)
     if since:
         stmt = stmt.where(SessionEntry.date >= since)
-    return db.scalars(stmt).all()
+    return [r for r in db.scalars(stmt).all() if _has_data(r.payload)]
 
 
 @app.get("/api/history/export")
@@ -296,6 +330,7 @@ def export_history(db: Session = Depends(get_db), key: Optional[str] = None):
                 "payload": r.payload,
             }
             for r in rows
+            if _has_data(r.payload)
         ],
     }
     return JSONResponse(
