@@ -41,6 +41,11 @@ export const app = {
       session: renderSession,
     };
     (screens[this.state.screen] ?? renderHome)(root, this);
+    // Screens with a pinned bottom action bar (Done buttons).
+    document.body.classList.toggle(
+      'has-footer',
+      ['workout', 'exercise', 'superset'].includes(this.state.screen),
+    );
   },
 };
 

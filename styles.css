@@ -283,7 +283,31 @@ input:focus {
 
 .note { color: var(--muted); }
 
-.footer-actions { margin-top: 26px; }
+/* Action bar pinned to the bottom of the screen (Done buttons), so users
+   never have to scroll or remember. Content gets extra bottom padding and
+   Travis floats above it on screens that have one. */
+.footer-actions {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  display: flex;
+  gap: 10px;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(160deg, var(--bg-1), var(--bg-2));
+  box-shadow: 0 -4px 14px rgba(13, 148, 136, 0.15);
+}
+
+.footer-actions .btn { flex: 1; margin: 0; }
+
+body.has-footer #app { padding-bottom: 120px; }
+
+body.has-footer #travis {
+  bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+}
 
 /* Mascot */
 #travis {
