@@ -72,5 +72,7 @@ offline-proof path — rows append locally with `synced: false` and upload
 when possible; boot syncs pending rows up and remote rows down. The phone
 works fully offline; the server is the source of truth once reachable.
 
-**Backups:** `GET /api/history/export` downloads the person's entire history
-as JSON. The SQLite volume holds the only server copy — export occasionally.
+**Backups:** `GET /api/history/export?key=<EXPORT_KEY>` downloads the
+person's entire history as JSON. Protected by the `EXPORT_KEY` env var
+(unset = open, for local dev). The SQLite volume holds the only server
+copy — export occasionally.

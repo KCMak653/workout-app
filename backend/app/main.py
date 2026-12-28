@@ -275,8 +275,12 @@ def get_history_rows(
 
 
 @app.get("/api/history/export")
-def export_history(db: Session = Depends(get_db)):
-    """One-click backup: this person's entire history as a JSON download."""
+def export_history(db: Session = Depends(get_db), key: Optional[str] = None):
+    """One-click backup: this person's entire history as a JSON download.
+    Protected by the EXPORT_KEY env var (pass ?key=...); unset = open (dev)."""
+    expected = os.environ.get("EXPORT_KEY")
+    if expected and key != expected:
+        raise HTTPException(403, "Invalid or missing export key")
     rows = db.scalars(
         select(SessionEntry).where(SessionEntry.person == (PERSON or ""))
     ).all()
