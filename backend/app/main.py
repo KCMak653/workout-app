@@ -122,7 +122,11 @@ PERSON = os.environ.get("PERSON")
 
 
 def app_name():
-    """Display name for this deployment, e.g. \"Marv's Workout\"."""
+    """Display name for this deployment, e.g. \"Marv's Workout\".
+    APP_NAME overrides (for names where capitalize() mis-fires, e.g. KC)."""
+    override = os.environ.get("APP_NAME")
+    if override:
+        return override
     return f"{PERSON.capitalize()}'s Workout" if PERSON else "Workout"
 
 
