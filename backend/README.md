@@ -39,9 +39,12 @@ lives on the plan.
 
 ## Model notes
 
+- A `people` table holds each person's profile: `display_name`,
+  `travis_phrases` (weighted catchphrases), and future per-user metadata.
+  Plans link to it via `workouts.person`. Seed it in `app/seed.py` (PEOPLE).
 - Set the `PERSON` env var per deployment (e.g. `PERSON=marv`) so each
-  person's app only lists their own plans. Unset = list all (local dev).
-  Plans carry a `person` column; `db.py` backfills existing rows on upgrade.
+  person's app only lists their own plans and uses their profile. Unset =
+  list all (local dev). `APP_NAME` env can still override the display name.
 
 - `id` is a slug (`leg_press`) matching the frontend's exercise ids, so the
   frontend can migrate later without a translation layer.

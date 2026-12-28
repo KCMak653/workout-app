@@ -33,12 +33,24 @@ class Exercise(Base):
     notes: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
 
 
+class Person(Base):
+    """A user's profile: display name, Travis catchphrases, and (via
+    Workout.person) their plans. Future per-user metadata lands here."""
+
+    __tablename__ = "people"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)  # "sandi"
+    display_name: Mapped[str] = mapped_column(String(200))        # "Sandi's Workout"
+    # [{"phrase": "...", "weight": 80}, ...] — weights are relative, not %.
+    travis_phrases: Mapped[list] = mapped_column(JSON, default=list)
+
+
 class Workout(Base):
     __tablename__ = "workouts"
 
     id: Mapped[str] = mapped_column(String(64), primary_key=True)  # slug, e.g. "sandi-a"
     name: Mapped[str] = mapped_column(String(200))
-    person: Mapped[str] = mapped_column(String(64), default="")  # whose plan this is
+    person: Mapped[str] = mapped_column(String(64), ForeignKey("people.id"), default="")
 
     items: Mapped[List["WorkoutItem"]] = relationship(
         "WorkoutItem",

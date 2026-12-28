@@ -13,7 +13,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .db import get_db, init_db
-from .models import Exercise, Workout, WorkoutItem
+from .models import Exercise, Person, Workout, WorkoutItem
 from .schemas import (
     ExerciseCreate,
     ExerciseOut,
@@ -121,49 +121,40 @@ def resolve_plan(workout):
 PERSON = os.environ.get("PERSON")
 
 
-def app_name():
-    """Display name for this deployment, e.g. \"Marv's Workout\".
-    APP_NAME overrides (for names where capitalize() mis-fires, e.g. KC)."""
+def app_name(person_row=None):
+    """Display name for this deployment. APP_NAME env wins, then the
+    person's profile, then a derived/default name."""
     override = os.environ.get("APP_NAME")
     if override:
         return override
+    if person_row and person_row.display_name:
+        return person_row.display_name
     return f"{PERSON.capitalize()}'s Workout" if PERSON else "Workout"
 
 
-# Per-person Travis catchphrases with selection weights.
-# Everyone else gets the default: ["Let's Gooo"].
-TRAVIS_PHRASES = {
-    "kc": {
-        "phrases": [
-            "Let's Gooo",
-            "Good Girl",
-            "The WEF is behind the hacks in order to create a new world order by destabilizing local economies to force the adoption of their global currency",
-            "Those vaccines have made you weak",
-            "Let's Fucking Gooo",
-        ],
-        "weights": [80, 7, 1, 2, 10],
-    }
-}
+DEFAULT_PHRASES = [{"phrase": "Let's Gooo", "weight": 1}]
 
 
 @app.get("/api/config")
-def config():
-    travis = TRAVIS_PHRASES.get(PERSON, {"phrases": ["Let's Gooo"], "weights": [1]})
+def config(db: Session = Depends(get_db)):
+    person_row = db.get(Person, PERSON) if PERSON else None
+    phrases = (person_row.travis_phrases if person_row else None) or DEFAULT_PHRASES
     return {
-        "name": app_name(),
+        "name": app_name(person_row),
         "person": PERSON,
-        "phrases": travis["phrases"],
-        "phrase_weights": travis["weights"],
+        "phrases": [p["phrase"] for p in phrases],
+        "phrase_weights": [p.get("weight", 1) for p in phrases],
     }
 
 
 @app.get("/manifest.webmanifest")
-def manifest():
+def manifest(db: Session = Depends(get_db)):
     """PWA manifest with the per-deployment name patched in."""
+    person_row = db.get(Person, PERSON) if PERSON else None
     raw = Path(FRONTEND_ROOT, "manifest.webmanifest").read_text()
     data = json.loads(raw)
-    data["name"] = app_name()
-    data["short_name"] = app_name()
+    data["name"] = app_name(person_row)
+    data["short_name"] = app_name(person_row)
     return JSONResponse(data)
 
 

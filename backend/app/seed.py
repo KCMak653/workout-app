@@ -3,7 +3,36 @@
 # Run from backend/:  python3 -m app.seed
 
 from .db import SessionLocal, init_db
-from .models import Exercise, Workout, WorkoutItem
+from .models import Exercise, Person, Workout, WorkoutItem
+
+# --- people: one profile per deployment. Plans reference these via person. ---
+
+PEOPLE = [
+    {
+        "id": "sandi",
+        "display_name": "Sandi's Workout",
+        "travis_phrases": [{"phrase": "Let's Gooo", "weight": 1}],
+    },
+    {
+        "id": "marv",
+        "display_name": "Marv's Workout",
+        "travis_phrases": [{"phrase": "Let's Gooo", "weight": 1}],
+    },
+    {
+        "id": "kc",
+        "display_name": "KC's Workout",
+        "travis_phrases": [
+            {"phrase": "Let's Gooo", "weight": 80},
+            {"phrase": "Good Girl", "weight": 7},
+            {
+                "phrase": "The WEF is behind the hacks in order to create a new world order by destabilizing local economies to force the adoption of their global currency",
+                "weight": 1,
+            },
+            {"phrase": "Those vaccines have made you weak", "weight": 2},
+            {"phrase": "Let's Fucking Gooo", "weight": 10},
+        ],
+    },
+]
 
 EXERCISES = [
     # --- cardio ---
@@ -809,9 +838,24 @@ def seed_workouts(db):
     print(f"Seeded {added} workouts ({updated} updated).")
 
 
+def seed_people(db):
+    added, updated = 0, 0
+    for data in PEOPLE:
+        existing = db.get(Person, data["id"])
+        if existing:
+            for field, value in data.items():
+                setattr(existing, field, value)
+            updated += 1
+            continue
+        db.add(Person(**data))
+        added += 1
+    print(f"Seeded {added} people ({updated} updated).")
+
+
 def seed():
     init_db()
     db = SessionLocal()
+    seed_people(db)
     added, updated = 0, 0
     for data in EXERCISES:
         existing = db.get(Exercise, data["id"])
