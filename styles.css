@@ -313,7 +313,10 @@ input:focus {
   border: 2px solid var(--accent-2);
   border-radius: 14px;
   font-weight: 700;
-  white-space: nowrap;
+  white-space: normal;
+  width: max-content;
+  max-width: min(72vw, 280px);
+  text-align: left;
   box-shadow: 0 4px 12px rgba(13, 148, 136, 0.18);
   opacity: 0;
   transform: translateY(6px) scale(0.9);
