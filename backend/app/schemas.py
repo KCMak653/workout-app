@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 class ExerciseIn(BaseModel):
     name: str = Field(min_length=1)
-    kind: str = Field(pattern="^(cardio|strength)$")
+    kind: str = Field(pattern="^(cardio|strength|mobility)$")
     instructions: str = ""
     unilateral: bool = False
     equipment: Optional[str] = None
@@ -23,7 +23,7 @@ class ExerciseCreate(ExerciseIn):
 class ExercisePatch(BaseModel):
     # All optional — only provided fields are updated.
     name: Optional[str] = Field(default=None, min_length=1)
-    kind: Optional[str] = Field(default=None, pattern="^(cardio|strength)$")
+    kind: Optional[str] = Field(default=None, pattern="^(cardio|strength|mobility)$")
     instructions: Optional[str] = None
     unilateral: Optional[bool] = None
     equipment: Optional[str] = None

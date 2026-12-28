@@ -53,14 +53,14 @@ EXERCISES = [
     # --- core ---
     dict(
         id="wall_sit",
-        kind="strength",
+        kind="mobility",
         name="Wall Sit",
         instructions="Back flat against a wall, slide down until your knees are bent as if sitting. Hold.",
         muscle_groups=["quads", "glutes"],
     ),
     dict(
         id="bird_dog",
-        kind="strength",
+        kind="mobility",
         name="Bird Dog",
         instructions="On hands and knees, extend one arm and the opposite leg, hold briefly, then switch sides.",
         unilateral=True,
@@ -68,7 +68,7 @@ EXERCISES = [
     ),
     dict(
         id="side_plank",
-        kind="strength",
+        kind="mobility",
         name="Side Plank",
         instructions="Lie on your side with your knees bent and resting on the floor. Prop up on your forearm, lift your hips, and hold.",
         unilateral=True,
@@ -76,14 +76,14 @@ EXERCISES = [
     ),
     dict(
         id="glute_bridge",
-        kind="strength",
+        kind="mobility",
         name="Glute Bridges",
         instructions="Lie on your back with knees bent and feet flat. Squeeze your glutes to lift your hips, then lower slowly.",
         muscle_groups=["glutes", "hamstrings"],
     ),
     dict(
         id="squats",
-        kind="strength",
+        kind="mobility",
         name="Squats",
         instructions="Feet shoulder-width apart. Sit back and down, keep your chest up, then stand.",
         muscle_groups=["quads", "glutes"],
@@ -180,7 +180,7 @@ EXERCISES = [
     # --- Marv's exercises (variants are separate rows; see TODO in models.py) ---
     dict(
         id="side_plank_clamshell",
-        kind="strength",
+        kind="mobility",
         name="Side Plank Clamshell",
         instructions="Lie on your side, prop up on your forearm, then open and close your top knee like a clamshell while holding your hips up.",
         unilateral=True,
@@ -188,7 +188,7 @@ EXERCISES = [
     ),
     dict(
         id="dead_bug",
-        kind="strength",
+        kind="mobility",
         name="Dead Bug",
         instructions="Lie on your back, arms up and knees bent at 90 degrees. Lower the opposite arm and leg toward the floor, then switch sides.",
         unilateral=True,
@@ -196,14 +196,14 @@ EXERCISES = [
     ),
     dict(
         id="front_plank",
-        kind="strength",
+        kind="mobility",
         name="Front Plank",
         instructions="Prop up on your forearms and toes, body in a straight line, and hold. Start at 30 seconds and work up to 1 minute.",
         muscle_groups=["core"],
     ),
     dict(
         id="deep_squat_hold",
-        kind="strength",
+        kind="mobility",
         name="Deep Squat Hold",
         instructions="Sit into a deep squat and hold the bottom for 3 seconds, then stand. Hold onto something for balance if needed to start.",
         muscle_groups=["quads", "glutes"],
@@ -339,7 +339,7 @@ EXERCISES = [
     # --- KC's exercises ---
     dict(
         id="deep_squat_pause_rotations",
-        kind="strength",
+        kind="mobility",
         name="Deep Squat, Paused with Rotations",
         instructions="Sit into a deep squat and pause at the bottom: one hand to the ground, push your knee out with that arm, twist the other hand high and look up. Alternate sides.",
         unilateral=True,
@@ -347,7 +347,7 @@ EXERCISES = [
     ),
     dict(
         id="side_plank_hip_abduction",
-        kind="strength",
+        kind="mobility",
         name="Side Plank Hip Abduction",
         instructions="Hold a side plank (bottom knee on the ground if needed), then lift and lower your top leg. Do all reps one side, then switch.",
         unilateral=True,
@@ -355,7 +355,7 @@ EXERCISES = [
     ),
     dict(
         id="x_ups",
-        kind="strength",
+        kind="mobility",
         name="X-Ups",
         instructions="Lie on your back, reach across your body and touch the inside of the opposite foot, then switch sides.",
         unilateral=True,
@@ -363,7 +363,7 @@ EXERCISES = [
     ),
     dict(
         id="single_leg_glute_bridge",
-        kind="strength",
+        kind="mobility",
         name="Single-Leg Glute Bridge",
         instructions="Lie on your back, one foot flat, other leg extended. Squeeze your glutes to lift your hips, then lower slowly. Do all reps one side, then switch.",
         unilateral=True,
@@ -371,7 +371,7 @@ EXERCISES = [
     ),
     dict(
         id="med_ball_cossack_squat",
-        kind="strength",
+        kind="mobility",
         name="Med Ball Cossack Squat",
         instructions="Holding a med ball, take a wide step into a deep side lunge, sit as deep as you can, then push back up and alternate.",
         unilateral=True,
@@ -380,7 +380,7 @@ EXERCISES = [
     ),
     dict(
         id="med_ball_lateral_bounds",
-        kind="strength",
+        kind="mobility",
         name="Med Ball High Lateral Bounds",
         instructions="Holding a med ball, bound sideways from one leg to the other, getting height. Land soft and go straight into the next bound.",
         equipment="Medicine ball",
@@ -388,21 +388,21 @@ EXERCISES = [
     ),
     dict(
         id="plank_hip_dips",
-        kind="strength",
+        kind="mobility",
         name="Plank Hip Dips",
         instructions="In a forearm plank, rotate your hips to dip toward the floor on one side, then the other.",
         muscle_groups=["core", "obliques"],
     ),
     dict(
         id="jumping_lunges",
-        kind="strength",
+        kind="mobility",
         name="Jumping Lunges",
         instructions="Lunge down, jump and switch legs in the air, land soft into the next lunge. Alternate legs.",
         muscle_groups=["quads", "glutes"],
     ),
     dict(
         id="kneeling_med_ball_slams",
-        kind="strength",
+        kind="mobility",
         name="Kneeling Med Ball Slams",
         instructions="Kneeling tall, lift the med ball overhead and slam it down in front of you. Pick it up and repeat.",
         equipment="Medicine ball",
@@ -410,7 +410,7 @@ EXERCISES = [
     ),
     dict(
         id="straight_leg_toe_hops",
-        kind="strength",
+        kind="mobility",
         name="Straight-Leg Toe Hops",
         instructions="Legs straight, bounce on your toes, getting as much height as you can from your calves.",
         muscle_groups=["calves"],
@@ -452,14 +452,14 @@ EXERCISES = [
     ),
     dict(
         id="wide_pause_squat_frog_pumps",
-        kind="strength",
+        kind="mobility",
         name="Wide Pause Squat with Frog Pumps",
         instructions="Wide stance, sit into a squat and pause at the bottom: do 5 small frog pumps (knees pressing out and in), then stand.",
         muscle_groups=["quads", "glutes", "inner thigh"],
     ),
     dict(
         id="band_side_plank_clamshell",
-        kind="strength",
+        kind="mobility",
         name="Band Side Plank Clamshell",
         instructions="Band around your thighs. Prop up on your forearm, then open and close your top knee against the band while holding your hips up.",
         unilateral=True,
@@ -468,7 +468,7 @@ EXERCISES = [
     ),
     dict(
         id="band_glute_bridge",
-        kind="strength",
+        kind="mobility",
         name="Band Glute Bridge",
         instructions="Band around your thighs. Lie on your back, knees bent, press your knees out against the band as you lift your hips, then lower slowly.",
         equipment="Resistance band",
@@ -476,14 +476,14 @@ EXERCISES = [
     ),
     dict(
         id="v_ups",
-        kind="strength",
+        kind="mobility",
         name="V-Ups",
         instructions="Lie flat, then lift your legs and upper body together, reaching for your toes to make a V. Lower with control.",
         muscle_groups=["core"],
     ),
     dict(
         id="plank_get_ups",
-        kind="strength",
+        kind="mobility",
         name="Plank Get-Ups",
         instructions="From a forearm plank, press up one hand at a time into a high plank, then back down. Alternate the leading arm.",
         unilateral=True,
@@ -539,7 +539,7 @@ EXERCISES = [
     # --- KC "no neck" swaps ---
     dict(
         id="bicycle_crunch",
-        kind="strength",
+        kind="mobility",
         name="Bicycle Crunch",
         instructions="Lie on your back, bring the opposite elbow to the opposite knee, then switch sides in a pedaling motion.",
         unilateral=True,
@@ -564,7 +564,7 @@ EXERCISES = [
     ),
     dict(
         id="sit_up",
-        kind="strength",
+        kind="mobility",
         name="Sit-Up",
         instructions="Lie on your back, knees bent, feet anchored. Curl all the way up, then lower with control.",
         muscle_groups=["core"],

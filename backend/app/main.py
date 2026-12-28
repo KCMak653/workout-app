@@ -55,7 +55,7 @@ def health():
 
 @app.get("/api/exercises", response_model=List[ExerciseOut])
 def list_exercises(
-    kind: Optional[str] = Query(default=None, pattern="^(cardio|strength)$"),
+    kind: Optional[str] = Query(default=None, pattern="^(cardio|strength|mobility)$"),
     q: Optional[str] = Query(default=None, description="Case-insensitive name search"),
     db: Session = Depends(get_db),
 ):

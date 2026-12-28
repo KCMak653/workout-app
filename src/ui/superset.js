@@ -97,6 +97,7 @@ export function renderSuperset(root, app) {
       }
 
       const timed = ex.target?.seconds != null;
+      const weighted = ex.kind === 'strength';
       const set = entry.sets[r];
       const perSet = timed ? `${ex.target.seconds} sec` : `${ex.target?.reps ?? ''} reps`;
       // Strength members can be swapped for a library exercise, today only.
@@ -118,7 +119,7 @@ export function renderSuperset(root, app) {
               if (timed) set.seconds = v;
               else set.reps = v;
             }),
-            field(`Weight (${unit})`, set.weight, (v) => (set.weight = v)),
+            weighted ? field(`Weight (${unit})`, set.weight, (v) => (set.weight = v)) : null,
           ]),
         ]),
       );

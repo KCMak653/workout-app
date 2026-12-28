@@ -264,6 +264,11 @@ button { font: inherit; cursor: pointer; }
   font-size: 0.85rem;
 }
 
+/* No weight box (mobility): set number + a single wide field. */
+.set-row.no-weight {
+  grid-template-columns: 2rem 1fr;
+}
+
 .field { display: flex; flex-direction: column; }
 
 .field label {

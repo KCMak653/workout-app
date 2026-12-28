@@ -141,12 +141,13 @@ function cardioFields(entry, commit) {
 
 function strengthFields(entry, exercise, commit, app) {
   const timed = exercise.target?.seconds != null;
+  const weighted = exercise.kind === 'strength'; // weight box only for machine/cable/free-weight work
   const unit = getUnit();
   const rows = el('div', { class: 'sets' });
 
   entry.sets.forEach((set, i) => {
     rows.append(
-      el('div', { class: 'set-row' }, [
+      el('div', { class: 'set-row' + (weighted ? '' : ' no-weight') }, [
         el('span', { class: 'set-num', text: String(i + 1) }),
         el('div', { class: 'field' }, [
           el('label', { text: timed ? 'Seconds' : 'Reps' }),
@@ -162,19 +163,21 @@ function strengthFields(entry, exercise, commit, app) {
             },
           }),
         ]),
-        el('div', { class: 'field' }, [
-          el('label', { text: `Weight (${unit})` }),
-          el('input', {
-            type: 'number',
-            inputmode: 'decimal',
-            step: 'any',
-            value: set.weight ?? '',
-            oninput: (e) => {
-              set.weight = num(e.target.value);
-              commit();
-            },
-          }),
-        ]),
+        weighted
+          ? el('div', { class: 'field' }, [
+              el('label', { text: `Weight (${unit})` }),
+              el('input', {
+                type: 'number',
+                inputmode: 'decimal',
+                step: 'any',
+                value: set.weight ?? '',
+                oninput: (e) => {
+                  set.weight = num(e.target.value);
+                  commit();
+                },
+              }),
+            ])
+          : null,
       ]),
     );
   });
