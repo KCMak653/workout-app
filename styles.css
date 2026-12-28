@@ -204,6 +204,16 @@ button { font: inherit; cursor: pointer; }
   grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
 }
 
+/* Senior-friendly: bigger labels and numbers on superset inputs. */
+.superset-ex .field label {
+  font-size: 1rem;
+}
+
+.superset-ex input[type="number"] {
+  font-size: 1.35rem;
+  padding: 14px 12px;
+}
+
 .superset-name {
   font-weight: 700;
   margin: 0 0 6px 2px;
