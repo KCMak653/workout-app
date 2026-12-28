@@ -39,7 +39,23 @@ export const app = {
   },
 };
 
-await loadWorkouts();
+async function loadConfig() {
+  try {
+    const cfg = await fetch('/api/config').then((r) => {
+      if (!r.ok) throw new Error(`API ${r.status}`);
+      return r.json();
+    });
+    app.state.appName = cfg.name;
+    document.title = cfg.name;
+    document
+      .querySelector('meta[name="apple-mobile-web-app-title"]')
+      ?.setAttribute('content', cfg.name);
+  } catch (err) {
+    console.error('Could not load app config:', err);
+  }
+}
+
+await Promise.all([loadWorkouts(), loadConfig()]);
 app.render();
 mountTravis();
 

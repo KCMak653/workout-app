@@ -2,7 +2,7 @@ import { el } from './dom.js';
 
 export function renderHome(root, app) {
   root.append(
-    el('h1', { text: "💪 Sandi's Workout" }),
+    el('h1', { text: `💪 ${app.state.appName ?? 'Workout'}` }),
     el('button', {
       class: 'btn',
       text: '🏋️ Log Workout',

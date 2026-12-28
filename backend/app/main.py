@@ -1,7 +1,9 @@
 # The API. Run with:  uvicorn app.main:app --reload   (from backend/)
 # Also serves the frontend static files, so one process = the whole app.
 
+import json
 import os
+from pathlib import Path
 from typing import List, Optional
 
 from fastapi import Depends, FastAPI, HTTPException, Query
@@ -119,12 +121,35 @@ def resolve_plan(workout):
 PERSON = os.environ.get("PERSON")
 
 
+def app_name():
+    """Display name for this deployment, e.g. \"Marv's Workout\"."""
+    return f"{PERSON.capitalize()}'s Workout" if PERSON else "Workout"
+
+
+@app.get("/api/config")
+def config():
+    return {"name": app_name(), "person": PERSON}
+
+
+@app.get("/manifest.webmanifest")
+def manifest():
+    """PWA manifest with the per-deployment name patched in."""
+    raw = Path(FRONTEND_ROOT, "manifest.webmanifest").read_text()
+    data = json.loads(raw)
+    data["name"] = app_name()
+    data["short_name"] = app_name()
+    return JSONResponse(data)
+
+
 @app.get("/api/workouts", response_model=List[WorkoutSummary])
 def list_workouts(db: Session = Depends(get_db)):
     stmt = select(Workout).order_by(Workout.name)
     if PERSON:
         stmt = stmt.where(Workout.person == PERSON)
     return db.scalars(stmt).all()
+
+
+FRONTEND_ROOT = os.path.join(os.path.dirname(__file__), "..", "..")
 
 
 @app.get("/api/workouts/{workout_id}", response_model=PlanOut)
@@ -166,8 +191,6 @@ def delete_workout(workout_id: str, db: Session = Depends(get_db)):
 # --- frontend ---
 # Serve the app shell from the repo root, same origin as the API (no CORS).
 # Guard: never expose the backend/ directory itself.
-
-FRONTEND_ROOT = os.path.join(os.path.dirname(__file__), "..", "..")
 
 
 @app.middleware("http")
