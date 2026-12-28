@@ -548,6 +548,21 @@ EXERCISES = [
         equipment="Cable machine or dumbbell",
         muscle_groups=["back"],
     ),
+    dict(
+        id="stairmaster",
+        kind="cardio",
+        name="Stairmaster",
+        instructions="Climb at a steady pace you can hold for the full time.",
+        equipment="Stairmaster",
+    ),
+    dict(
+        id="chest_fly",
+        kind="strength",
+        name="Chest Fly",
+        instructions="Seated at the machine, bring the handles together in front of your chest in a wide arc, then return slowly.",
+        equipment="Pec deck machine",
+        muscle_groups=["chest"],
+    ),
 ]
 
 
@@ -611,13 +626,15 @@ WORKOUTS += [
             ("Weights", "hip_abduction", {"sets": 3, "reps": 15}),
             ("Weights", "standing_calf_raise", {"sets": 3, "reps": 20}),
             ("Weights", "cable_row_wide_grip", {"sets": 3, "reps": 10}),
-            ("Weights", "leg_extension_single_leg", {"sets": 2, "reps": 10}),
+            ("Weights", "leg_extension", {"sets": 3, "reps": 10}),
             ("Weights", "lat_pulldown_overhand", {"sets": 3, "reps": 10}),
             ("Weights", "incline_db_chest_press", {"sets": 2, "reps": 10}),
-            ("Weights", "leg_press_single_leg", {"sets": 3, "reps": 10}),
+            ("Weights", "reverse_pec_deck", {"sets": 3, "reps": 15}),
+            ("Weights", "leg_press", {"sets": 3, "reps": 10}),
             ("Weights", "diagonal_cable", {"sets": 2, "reps": 10}),
             ("Weights", "db_hammer_curls", {"sets": 2, "reps": 10}),
             ("Weights", "rotary_torso", {"sets": 3, "reps": 10}),
+            ("Outro Cardio", "stairmaster", {"duration_min": 10}),
         ],
     },
     {
@@ -630,12 +647,14 @@ WORKOUTS += [
             ("Weights", "hip_abduction", {"sets": 3, "reps": 15}),
             ("Weights", "standing_calf_raise", {"sets": 3, "reps": 20}),
             ("Weights", "one_arm_cable_row", {"sets": 3, "reps": 10}),
-            ("Weights", "single_leg_lying_leg_curl", {"sets": 2, "reps": 10}),
+            ("Weights", "leg_curls", {"sets": 3, "reps": 10}),
             ("Weights", "lat_pulldown_underhand", {"sets": 3, "reps": 10}),
             ("Weights", "chest_press_elbows_in", {"sets": 2, "reps": 10}),
-            ("Weights", "hip_thrust", {"sets": 3, "reps": 10}),
+            ("Weights", "chest_fly", {"sets": 3, "reps": 12}),
+            ("Weights", "hip_thrust_machine", {"sets": 3, "reps": 10}),
             ("Weights", "pallof_press", {"sets": 2, "reps": 10}),
             ("Weights", "db_hammer_curls", {"sets": 2, "reps": 10}),
+            ("Outro Cardio", "stairmaster", {"duration_min": 10}),
         ],
     },
     # --- KC ---
@@ -747,42 +766,52 @@ WORKOUTS += [
 
 
 def seed_workouts(db):
-    added, skipped = 0, 0
+    added, updated = 0, 0
     for data in WORKOUTS:
-        if db.get(Workout, data["id"]):
-            skipped += 1
+        items = [
+            WorkoutItem(
+                exercise_id=exercise_id,
+                section=section,
+                position=i,
+                target=target,
+            )
+            for i, (section, exercise_id, target) in enumerate(data["items"])
+        ]
+        existing = db.get(Workout, data["id"])
+        if existing:
+            # Plans are hardcoded content: seed is the source of truth,
+            # so replace the item list on every deploy.
+            existing.name = data["name"]
+            existing.person = data.get("person", "")
+            existing.items = items
+            updated += 1
             continue
         db.add(
             Workout(
                 id=data["id"],
                 name=data["name"],
                 person=data.get("person", ""),
-                items=[
-                    WorkoutItem(
-                        exercise_id=exercise_id,
-                        section=section,
-                        position=i,
-                        target=target,
-                    )
-                    for i, (section, exercise_id, target) in enumerate(data["items"])
-                ],
+                items=items,
             )
         )
         added += 1
-    print(f"Seeded {added} workouts ({skipped} already present).")
+    print(f"Seeded {added} workouts ({updated} updated).")
 
 
 def seed():
     init_db()
     db = SessionLocal()
-    added, skipped = 0, 0
+    added, updated = 0, 0
     for data in EXERCISES:
-        if db.get(Exercise, data["id"]):
-            skipped += 1
+        existing = db.get(Exercise, data["id"])
+        if existing:
+            for field, value in data.items():
+                setattr(existing, field, value)
+            updated += 1
             continue
         db.add(Exercise(**data))
         added += 1
-    print(f"Seeded {added} exercises ({skipped} already present).")
+    print(f"Seeded {added} exercises ({updated} updated).")
     seed_workouts(db)
     db.commit()
     db.close()
