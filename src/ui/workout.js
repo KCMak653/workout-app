@@ -12,7 +12,29 @@ export function renderWorkout(root, app) {
 
   for (const section of workout.sections) {
     root.append(el('h2', { text: section.name }));
-    for (const id of section.exercise_ids) {
+    for (const block of section.blocks) {
+      if (block.type === 'superset') {
+        const done = block.exercise_ids.every((id) => session.entries[id]?.done === true);
+        const names = block.exercise_ids
+          .map((id) => workout.exercises[id]?.name)
+          .filter(Boolean)
+          .join(' + ');
+        root.append(
+          el(
+            'button',
+            {
+              class: 'exercise-row' + (done ? ' done' : ''),
+              onclick: () => app.go('superset', { superset: { ...block, sectionName: section.name } }),
+            },
+            [
+              el('span', { class: 'name', text: (done ? '✓ ' : '') + names }),
+              el('span', { class: 'sub', text: `${block.rounds} rounds · superset` }),
+            ],
+          ),
+        );
+        continue;
+      }
+      const id = block.exercise_ids[0];
       const exercise = workout.exercises[id];
       const done = session.entries[id]?.done === true;
       root.append(

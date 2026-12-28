@@ -1,0 +1,132 @@
+// Superset screen: round-by-round recording for a grouped block.
+// Round 1 = set 1 of each exercise, round 2 = set 2 of each, ...
+// Storage stays per-exercise (entries[id].sets[round]) — only the
+// presentation intermingles. Prefill rules mirror the exercise screen.
+
+import { el, topbar } from './dom.js';
+import { getWorkout } from '../workouts/index.js';
+import { getPreviousEntry, saveSession, getUnit } from '../repo.js';
+import { pokeTravis } from './travis.js';
+
+const num = (value) => (value === '' || value == null ? null : Number(value));
+
+const blankSet = (weight = null) => ({ reps: null, seconds: null, weight });
+
+function blankEntry(exercise, rounds) {
+  if (exercise.kind === 'cardio') return { duration_min: null, incline: null, pace: null };
+  return { sets: Array.from({ length: rounds }, () => blankSet()) };
+}
+
+export function renderSuperset(root, app) {
+  const session = app.state.session;
+  const block = app.state.superset; // { rounds, exercise_ids, sectionName }
+  const workout = getWorkout(session.template_id);
+  const exercises = block.exercise_ids.map((id) => ({ id, ...workout.exercises[id] }));
+  const unit = getUnit();
+
+  // Prefill per exercise: current session entry, else last time, else blank.
+  const entries = {};
+  for (const ex of exercises) {
+    let entry = session.entries[ex.id];
+    if (!entry) {
+      const previous = getPreviousEntry(ex.id, session.id);
+      entry = previous ? structuredClone(previous) : blankEntry(ex, block.rounds);
+      delete entry.done; // completion is per-session, never copied
+    }
+    if (ex.kind !== 'cardio') {
+      while (entry.sets.length < block.rounds) {
+        entry.sets.push(blankSet(entry.sets.at(-1)?.weight ?? null));
+      }
+    }
+    entries[ex.id] = entry;
+  }
+
+  const commit = () => {
+    for (const ex of exercises) session.entries[ex.id] = entries[ex.id];
+    saveSession(session);
+  };
+
+  const allDone = () => exercises.every((ex) => entries[ex.id].done === true);
+
+  root.append(topbar(block.sectionName, () => app.go('workout')));
+  root.append(el('p', { class: 'prev', text: `${block.rounds} rounds — do set 1 of each, then set 2, …` }));
+
+  const field = (label, value, oninput) =>
+    el('div', { class: 'field' }, [
+      el('label', { text: label }),
+      el('input', {
+        type: 'number',
+        inputmode: 'decimal',
+        step: 'any',
+        value: value ?? '',
+        oninput: (e) => {
+          oninput(num(e.target.value));
+          commit();
+        },
+      }),
+    ]);
+
+  for (let r = 0; r < block.rounds; r++) {
+    root.append(el('h2', { text: `Round ${r + 1}` }));
+    for (const ex of exercises) {
+      const entry = entries[ex.id];
+      const side = ex.unilateral ? ' (each side)' : '';
+
+      if (ex.kind === 'cardio') {
+        if (r > 0) continue; // cardio isn't set-based: show once, in round 1
+        root.append(
+          el('div', { class: 'superset-ex' }, [
+            el('div', { class: 'superset-name', text: ex.name }),
+            el('div', { class: 'set-row' }, [
+              field('Duration (min)', entry.duration_min, (v) => (entry.duration_min = v)),
+              field('Incline', entry.incline, (v) => (entry.incline = v)),
+              field('Pace', entry.pace, (v) => (entry.pace = v)),
+            ]),
+          ]),
+        );
+        continue;
+      }
+
+      const timed = ex.target?.seconds != null;
+      const set = entry.sets[r];
+      root.append(
+        el('div', { class: 'superset-ex' }, [
+          el('div', { class: 'superset-name', text: ex.name + side }),
+          el('div', { class: 'set-row' }, [
+            field(timed ? 'Seconds' : 'Reps', timed ? set.seconds : set.reps, (v) => {
+              if (timed) set.seconds = v;
+              else set.reps = v;
+            }),
+            field(`Weight (${unit})`, set.weight, (v) => (set.weight = v)),
+          ]),
+        ]),
+      );
+    }
+  }
+
+  root.append(
+    el('div', { class: 'footer-actions' }, [
+      el('button', {
+        class: 'btn',
+        text: allDone() ? 'Done ✓' : 'Done',
+        onclick: () => {
+          for (const ex of exercises) entries[ex.id].done = true;
+          commit();
+          pokeTravis();
+          app.go('workout');
+        },
+      }),
+      allDone()
+        ? el('button', {
+            class: 'btn ghost',
+            text: 'Mark as not done',
+            onclick: () => {
+              for (const ex of exercises) entries[ex.id].done = false;
+              commit();
+              app.go('workout');
+            },
+          })
+        : null,
+    ]),
+  );
+}

@@ -197,6 +197,16 @@ button { font: inherit; cursor: pointer; }
 
 .sets { margin: 0 0 14px; }
 
+.superset-ex { margin: 0 0 14px; }
+
+.superset-name {
+  font-weight: 700;
+  margin: 0 0 6px 2px;
+  color: var(--ink);
+}
+
+.exercise-row.in-superset { margin-left: 14px; opacity: 0.95; }
+
 .set-row {
   display: grid;
   grid-template-columns: 2rem 1fr 1fr;

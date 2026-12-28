@@ -76,9 +76,19 @@ class PlanExercise(BaseModel):
     target: Dict[str, Any]
 
 
+class PlanBlock(BaseModel):
+    """A section is a list of blocks: a standalone exercise, or a superset
+    (round-robin group). 'rounds' is set for supersets (max of the group's
+    set targets)."""
+
+    type: str  # "exercise" | "superset"
+    rounds: Optional[int] = None
+    exercises: List[PlanExercise]
+
+
 class PlanSection(BaseModel):
     name: str
-    exercises: List[PlanExercise]
+    blocks: List[PlanBlock]
 
 
 class PlanOut(BaseModel):

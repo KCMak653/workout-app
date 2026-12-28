@@ -4,6 +4,7 @@ import { renderHome } from './home.js';
 import { renderChoose } from './choose.js';
 import { renderWorkout } from './workout.js';
 import { renderExercise } from './exercise.js';
+import { renderSuperset } from './superset.js';
 import { renderPrevious } from './previous.js';
 import { renderSession } from './session.js';
 import { mountTravis } from './travis.js';
@@ -15,6 +16,7 @@ export const app = {
     session: null,
     pastSession: null,
     exerciseId: null,
+    superset: null,
   },
 
   go(screen, patch = {}) {
@@ -32,6 +34,7 @@ export const app = {
       choose: renderChoose,
       workout: renderWorkout,
       exercise: renderExercise,
+      superset: renderSuperset,
       previous: renderPrevious,
       session: renderSession,
     };

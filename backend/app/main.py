@@ -19,6 +19,7 @@ from .schemas import (
     ExerciseCreate,
     ExerciseOut,
     ExercisePatch,
+    PlanBlock,
     PlanExercise,
     PlanOut,
     PlanSection,
@@ -104,26 +105,46 @@ def delete_exercise(exercise_id: str, db: Session = Depends(get_db)):
 
 
 def resolve_plan(workout):
-    """Workout + items -> the frontend's plan shape, exercises joined in."""
+    """Workout + items -> the frontend's plan shape: sections of blocks.
+    Consecutive items sharing a superset id become one superset block."""
     sections = []
     by_name = {}
     for item in workout.items:
         section = by_name.get(item.section)
         if section is None:
-            section = PlanSection(name=item.section, exercises=[])
+            section = {"name": item.section, "blocks": []}
             by_name[item.section] = section
             sections.append(section)
-        section.exercises.append(
-            PlanExercise(
-                id=item.exercise.id,
-                name=item.exercise.name,
-                kind=item.exercise.kind,
-                instructions=item.exercise.instructions,
-                unilateral=item.exercise.unilateral,
-                target=item.target,
-            )
+
+        plan_ex = PlanExercise(
+            id=item.exercise.id,
+            name=item.exercise.name,
+            kind=item.exercise.kind,
+            instructions=item.exercise.instructions,
+            unilateral=item.exercise.unilateral,
+            target=item.target,
         )
-    return PlanOut(id=workout.id, name=workout.name, sections=sections)
+
+        blocks = section["blocks"]
+        if item.superset:
+            last = blocks[-1] if blocks else None
+            if last and last["type"] == "superset" and last["superset"] == item.superset:
+                last["exercises"].append(plan_ex)
+            else:
+                blocks.append({"type": "superset", "superset": item.superset, "exercises": [plan_ex]})
+        else:
+            blocks.append({"type": "exercise", "exercises": [plan_ex]})
+
+    out_sections = []
+    for s in sections:
+        blocks = []
+        for b in s["blocks"]:
+            rounds = None
+            if b["type"] == "superset":
+                rounds = max((e.target.get("sets") or 1) for e in b["exercises"])
+            blocks.append(PlanBlock(type=b["type"], rounds=rounds, exercises=b["exercises"]))
+        out_sections.append(PlanSection(name=s["name"], blocks=blocks))
+    return PlanOut(id=workout.id, name=workout.name, sections=out_sections)
 
 
 def app_name(person_row=None):

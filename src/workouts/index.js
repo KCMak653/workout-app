@@ -29,25 +29,28 @@ export async function loadWorkouts() {
   }
 }
 
-// Backend plan:  { id, name, sections: [{ name, exercises: [{id, name, kind,
-//                  instructions, unilateral, target}] }] }
+// Backend plan:  { id, name, sections: [{ name, blocks: [{ type, rounds,
+//                  exercises: [{id, name, kind, instructions, unilateral,
+//                  target}] }] }] }
 // Frontend plan: { id, name, exercises: {<id>: {...}}, sections: [{id, name,
-//                  exercise_ids: [...]}] }
+//                  blocks: [{type, rounds, exercise_ids}]}] }
 function adaptPlan(plan) {
   const exercises = {};
   const sections = plan.sections.map((section, i) => {
-    const exercise_ids = [];
-    for (const ex of section.exercises) {
-      exercises[ex.id] = {
-        kind: ex.kind,
-        name: ex.name,
-        instructions: ex.instructions,
-        unilateral: ex.unilateral,
-        target: ex.target,
-      };
-      exercise_ids.push(ex.id);
-    }
-    return { id: `section-${i}`, name: section.name, exercise_ids };
+    const blocks = section.blocks.map((block) => {
+      const exercise_ids = block.exercises.map((ex) => {
+        exercises[ex.id] = {
+          kind: ex.kind,
+          name: ex.name,
+          instructions: ex.instructions,
+          unilateral: ex.unilateral,
+          target: ex.target,
+        };
+        return ex.id;
+      });
+      return { type: block.type, rounds: block.rounds ?? 1, exercise_ids };
+    });
+    return { id: `section-${i}`, name: section.name, blocks };
   });
   return { id: plan.id, name: plan.name, exercises, sections };
 }

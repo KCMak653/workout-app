@@ -12,22 +12,36 @@ export function renderSession(root, app) {
 
   for (const section of workout?.sections ?? []) {
     root.append(el('h2', { text: section.name }));
-    for (const id of section.exercise_ids) {
-      const exercise = workout?.exercises[id];
-      if (!exercise) continue;
-      const entry = session.entries[id];
-      root.append(
-        el('div', { class: 'exercise-row readonly' }, [
-          el('span', {
-            class: 'name',
-            text: (entry?.done ? '✓ ' : '') + exercise.name,
-          }),
-          el('span', {
-            class: 'sub',
-            text: entry ? summarizeEntry(entry, exercise) : 'Not recorded',
-          }),
-        ]),
-      );
+    for (const block of section.blocks) {
+      if (block.type === 'superset') {
+        const names = block.exercise_ids
+          .map((id) => workout?.exercises[id]?.name)
+          .filter(Boolean)
+          .join(' + ');
+        root.append(
+          el('div', { class: 'exercise-row readonly' }, [
+            el('span', { class: 'name', text: names }),
+            el('span', { class: 'sub', text: `${block.rounds} rounds · superset` }),
+          ]),
+        );
+      }
+      for (const id of block.exercise_ids) {
+        const exercise = workout?.exercises[id];
+        if (!exercise) continue;
+        const entry = session.entries[id];
+        root.append(
+          el('div', { class: 'exercise-row readonly' + (block.type === 'superset' ? ' in-superset' : '') }, [
+            el('span', {
+              class: 'name',
+              text: (entry?.done ? '✓ ' : '') + exercise.name,
+            }),
+            el('span', {
+              class: 'sub',
+              text: entry ? summarizeEntry(entry, exercise) : 'Not recorded',
+            }),
+          ]),
+        );
+      }
     }
   }
 }

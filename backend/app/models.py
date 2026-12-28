@@ -72,6 +72,10 @@ class WorkoutItem(Base):
     section: Mapped[str] = mapped_column(String(100))  # "Core", "Weights", ...
     position: Mapped[int] = mapped_column(Integer)     # order within the workout
 
+    # Items sharing a superset id (e.g. "core") form a round-robin group:
+    # set 1 of each, then set 2 of each, ... NULL = standalone exercise.
+    superset: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+
     # The prescription, e.g. {"sets": 3, "reps": 10} or {"duration_min": 10}.
     target: Mapped[dict] = mapped_column(JSON, default=dict)
 
