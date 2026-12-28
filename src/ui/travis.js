@@ -104,11 +104,31 @@ const AVATAR = `
 
 let timer;
 
-export function mountTravis() {
+// Weighted random pick: weights[i] is the relative chance of phrases[i].
+function makePicker(phrases, weights) {
+  const total = weights.reduce((a, b) => a + b, 0);
+  return () => {
+    let roll = Math.random() * total;
+    for (let i = 0; i < phrases.length; i++) {
+      roll -= weights[i];
+      if (roll <= 0) return phrases[i];
+    }
+    return phrases[0];
+  };
+}
+
+export function mountTravis(config = {}) {
   const host = document.getElementById('travis');
   if (!host) return;
 
-  const bubble = el('div', { class: 'travis-bubble', text: "Let's Gooo" });
+  const phrases = config.phrases?.length ? config.phrases : ["Let's Gooo"];
+  const weights =
+    config.phrase_weights?.length === phrases.length
+      ? config.phrase_weights
+      : phrases.map(() => 1);
+  const pick = makePicker(phrases, weights);
+
+  const bubble = el('div', { class: 'travis-bubble', text: pick() });
   const avatar = el('button', {
     class: 'travis-avatar',
     type: 'button',
@@ -118,6 +138,7 @@ export function mountTravis() {
   const widget = el('div', { class: 'travis' }, [bubble, avatar]);
 
   avatar.addEventListener('click', () => {
+    bubble.textContent = pick();
     widget.classList.add('flex');
     clearTimeout(timer);
     timer = setTimeout(() => widget.classList.remove('flex'), 1500);

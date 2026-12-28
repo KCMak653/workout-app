@@ -46,6 +46,7 @@ async function loadConfig() {
       return r.json();
     });
     app.state.appName = cfg.name;
+    app.state.config = cfg;
     document.title = cfg.name;
     document
       .querySelector('meta[name="apple-mobile-web-app-title"]')
@@ -57,7 +58,7 @@ async function loadConfig() {
 
 await Promise.all([loadWorkouts(), loadConfig()]);
 app.render();
-mountTravis();
+mountTravis(app.state.config ?? {});
 
 // Offline support (requires HTTPS, so it is a no-op on plain http://localhost).
 if ('serviceWorker' in navigator) {

@@ -130,9 +130,31 @@ def app_name():
     return f"{PERSON.capitalize()}'s Workout" if PERSON else "Workout"
 
 
+# Per-person Travis catchphrases with selection weights.
+# Everyone else gets the default: ["Let's Gooo"].
+TRAVIS_PHRASES = {
+    "kc": {
+        "phrases": [
+            "Let's Gooo",
+            "Good Girl",
+            "The WEF is behind the hacks in order to create a new world order by destabilizing local economies to force the adoption of their global currency",
+            "Those vaccines make you week",
+            "Let's Fucking Gooo",
+        ],
+        "weights": [80, 7, 1, 2, 10],
+    }
+}
+
+
 @app.get("/api/config")
 def config():
-    return {"name": app_name(), "person": PERSON}
+    travis = TRAVIS_PHRASES.get(PERSON, {"phrases": ["Let's Gooo"], "weights": [1]})
+    return {
+        "name": app_name(),
+        "person": PERSON,
+        "phrases": travis["phrases"],
+        "phrase_weights": travis["weights"],
+    }
 
 
 @app.get("/manifest.webmanifest")
