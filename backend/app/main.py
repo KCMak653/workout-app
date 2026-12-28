@@ -141,7 +141,7 @@ TRAVIS_PHRASES = {
             "Those vaccines have made you weak",
             "Let's Fucking Gooo",
         ],
-        "weights": [80, 7, 50, 2, 10],
+        "weights": [80, 7, 1, 2, 10],
     }
 }
 
