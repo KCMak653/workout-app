@@ -199,6 +199,11 @@ button { font: inherit; cursor: pointer; }
 
 .superset-ex { margin: 0 0 14px; }
 
+/* Rows here have no set-number bubble: let fields share space evenly. */
+.superset-ex .set-row {
+  grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+}
+
 .superset-name {
   font-weight: 700;
   margin: 0 0 6px 2px;
