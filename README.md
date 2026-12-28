@@ -8,18 +8,18 @@ HTML/CSS/JS with data saved in the browser's `localStorage`.
 The backend serves both the app and the API on one port:
 
     cd backend
+    python3 -m app.seed   # first run only (or after deleting data/app.db)
     uvicorn app.main:app --port 8001
 
-Then open <http://localhost:8001>. (The old way — any static server, e.g.
-`python -m http.server 8000` — still works; the app then falls back to the
-bundled plan files in `src/workouts/`.)
+Then open <http://localhost:8001>.
 
 ## Structure
 
 - `index.html` — app shell
 - `styles.css` — mobile-first, large-touch styles
-- `src/workouts/` — one self-contained plan per file (`workout-a.js`, `workout-b.js`),
-  each owning its exercises + sections; `index.js` loads them
+- `backend/` — FastAPI + SQLite: exercise library + workout plans, served as
+  JSON; also serves the frontend static files (see `backend/README.md`)
+- `src/workouts/index.js` — fetches plans from the API and adapts them
 - `src/storage.js` — the only code that touches `localStorage`
 - `src/repo.js` — queries over saved sessions (the seam for a future API)
 - `src/ui/` — screens + tiny DOM helpers
@@ -73,5 +73,3 @@ Notes:
 
 - Data is per-device `localStorage` for workout *sessions* (migrating sessions
   to the backend is a future step); workout *plans* come from the backend.
-- The old `server.js` static server still works as a fallback but does not
-  serve `/api/*`.

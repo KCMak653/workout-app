@@ -1,6 +1,6 @@
 // Loads the workout plans from the backend (/api/workouts), adapting the
-// resolved plan shape into what the screens use. Falls back to the bundled
-// plan files if the API is unreachable (e.g. served by the old static server).
+// resolved plan shape into what the screens use. If the API is unreachable
+// the app has no plans — the backend serves both, so they live and die together.
 
 export const WORKOUTS = [];
 
@@ -25,13 +25,7 @@ export async function loadWorkouts() {
     WORKOUTS.length = 0;
     WORKOUTS.push(...plans.map(adaptPlan));
   } catch (err) {
-    console.warn('Workout API unavailable, using bundled plans:', err);
-    const [{ default: a }, { default: b }] = await Promise.all([
-      import('./workout-a.js'),
-      import('./workout-b.js'),
-    ]);
-    WORKOUTS.length = 0;
-    WORKOUTS.push(a, b);
+    console.error('Could not load workouts from the API:', err);
   }
 }
 

@@ -46,7 +46,6 @@ lives on the plan.
 - `equipment`, `muscle_groups`, `video_url`, `notes` are nullable enrichment
   fields — the "expanded information" the library exists for.
 - `GET /api/workouts/{id}` returns a resolved plan which the frontend adapts
-  into the shape `src/workouts/*.js` used. The frontend loads plans from the
-  API at boot and falls back to the bundled files if the API is unreachable.
+  into its in-memory shape. The frontend loads plans from the API at boot.
 - Workout ids in the seed are `A`/`B` to match the `template_id` of sessions
   already saved in users' localStorage.
