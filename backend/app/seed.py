@@ -197,6 +197,24 @@ EXERCISES = [
         muscle_groups=["rear delts", "upper back"],
         sub_group="rear_delt",
     ),
+    dict(
+        id="bent_over_reverse_fly",
+        kind="strength",
+        name="Bent-Over Reverse Fly",
+        instructions="Hinge at the hips with a flat back, dumbbells hanging below. Raise your arms out to the sides to shoulder height, squeezing between your shoulder blades. Lower slowly.",
+        equipment="Dumbbells",
+        muscle_groups=["rear delts", "upper back"],
+        sub_group="rear_delt",
+    ),
+    dict(
+        id="chest_supported_reverse_fly",
+        kind="strength",
+        name="Chest-Supported Reverse Fly",
+        instructions="Lie face-down on an incline bench, dumbbells hanging below. Raise your arms out to the sides to shoulder height. No momentum — slow up, slow down.",
+        equipment="Dumbbells, incline bench",
+        muscle_groups=["rear delts", "upper back"],
+        sub_group="rear_delt",
+    ),
     # --- Marv's exercises (variants are separate rows; see TODO in models.py) ---
     dict(
         id="side_plank_clamshell",
